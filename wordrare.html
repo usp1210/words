@@ -1,0 +1,2839 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Lab — Vocabulary Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1EEFA;
+    --card:#FFFFFF;
+    --grape:#6C5CE7;
+    --grape-dark:#5346c4;
+    --sun:#FFCE3D;
+    --coral:#FF6B9D;
+    --mint:#21C0A8;
+    --sky:#4DABF7;
+    --ink:#2A2550;
+    --ink-soft:#6A6390;
+    --good:#21C0A8;
+    --bad:#FF6B6B;
+    --r:22px;
+    --shadow:0 10px 0 rgba(42,37,80,.10);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(255,206,61,.22), transparent 38%),
+      radial-gradient(circle at 88% 6%, rgba(255,107,157,.20), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(33,192,168,.18), transparent 45%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:26px 18px 70px}
+
+  /* ---------- Hero ---------- */
+  header{text-align:center;margin:8px 0 26px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:#fff;font-family:"Fredoka";font-weight:500;
+    padding:7px 16px;border-radius:999px;font-size:.85rem;letter-spacing:.5px;
+    text-transform:uppercase;
+  }
+  .badge .dot{width:9px;height:9px;border-radius:50%;background:var(--sun);
+    box-shadow:0 0 0 3px rgba(255,206,61,.35)}
+  h1{
+    font-family:"Fredoka";font-weight:700;line-height:.95;
+    font-size:clamp(2.6rem,9vw,4.6rem);margin:14px 0 6px;letter-spacing:-1px;
+  }
+  h1 .pop{color:var(--grape);position:relative;display:inline-block}
+  h1 .pop::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:14px;
+    background:var(--sun);z-index:-1;border-radius:8px;transform:rotate(-1.2deg)}
+  .tag{color:var(--ink-soft);font-weight:700;font-size:clamp(1rem,3.5vw,1.2rem);margin:0}
+
+  /* ---------- Level toggle ---------- */
+  .levels{display:flex;justify-content:center;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+  .level{
+    font-family:"Fredoka";font-weight:600;font-size:1rem;cursor:pointer;
+    border:3px solid var(--ink);background:#fff;color:var(--ink);
+    padding:10px 20px;border-radius:999px;transition:transform .08s, background .15s;
+  }
+  .level:hover{transform:translateY(-2px)}
+  .level[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .wordcount{text-align:center;color:var(--ink-soft);font-weight:700;font-size:.9rem;margin-top:8px}
+
+  /* ---------- Game picker ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .game-card{
+    text-align:left;cursor:pointer;border:none;font:inherit;color:var(--ink);
+    background:var(--card);border-radius:var(--r);padding:22px;
+    box-shadow:var(--shadow);transition:transform .1s ease, box-shadow .1s ease;
+    border:3px solid var(--ink);position:relative;overflow:hidden;
+  }
+  .game-card:hover{transform:translateY(-4px);box-shadow:0 14px 0 rgba(42,37,80,.12)}
+  .game-card:active{transform:translateY(0);box-shadow:0 6px 0 rgba(42,37,80,.12)}
+  .game-card .ic{font-size:2.4rem;display:block;margin-bottom:10px}
+  .game-card h3{font-family:"Fredoka";font-weight:600;font-size:1.35rem;margin:0 0 4px}
+  .game-card p{margin:0;color:var(--ink-soft);font-weight:600;font-size:.92rem}
+  .game-card .stripe{position:absolute;top:0;left:0;right:0;height:8px}
+  .c1 .stripe{background:var(--coral)} .c2 .stripe{background:var(--sky)}
+  .c3 .stripe{background:var(--mint)} .c4 .stripe{background:var(--sun)}
+
+  /* ---------- Game stage ---------- */
+  .stage{display:none}
+  .stage.on{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .back{font-family:"Fredoka";font-weight:600;cursor:pointer;border:3px solid var(--ink);
+    background:#fff;color:var(--ink);padding:9px 16px;border-radius:999px}
+  .back:hover{background:var(--ink);color:#fff}
+  .score{font-family:"Fredoka";font-weight:600;font-size:1.05rem;background:#fff;
+    border:3px solid var(--ink);border-radius:999px;padding:8px 16px;display:flex;gap:6px;align-items:center}
+  .panel{background:var(--card);border:3px solid var(--ink);border-radius:var(--r);
+    box-shadow:var(--shadow);padding:26px;min-height:300px}
+  .gtitle{font-family:"Fredoka";font-weight:600;font-size:1.5rem;margin:0 0 4px}
+  .ghint{color:var(--ink-soft);font-weight:700;margin:0 0 20px;font-size:.95rem}
+
+  /* prompt word/definition */
+  .prompt{text-align:center;padding:18px 6px 26px}
+  .prompt .small{color:var(--ink-soft);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:.78rem}
+  .prompt .big{font-family:"Fredoka";font-weight:700;font-size:clamp(1.8rem,7vw,2.8rem);margin:8px 0;color:var(--grape)}
+  .prompt .def{font-weight:700;font-size:clamp(1.05rem,4vw,1.4rem);line-height:1.4;max-width:620px;margin:6px auto}
+
+  /* choice buttons */
+  .choices{display:grid;gap:12px}
+  .choice{font:inherit;font-weight:700;font-size:1.05rem;text-align:left;cursor:pointer;
+    background:#F6F4FF;border:3px solid var(--ink);border-radius:16px;padding:15px 18px;
+    color:var(--ink);transition:transform .07s, background .12s}
+  .choice:hover:not(:disabled){transform:translateX(4px);background:#ECE8FF}
+  .choice:disabled{cursor:default}
+  .choice.right{background:var(--good);border-color:#159c87;color:#fff}
+  .choice.wrong{background:var(--bad);border-color:#d94c4c;color:#fff}
+
+  /* flashcard */
+  .fc-area{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .flip{width:100%;max-width:460px;height:240px;perspective:1200px;cursor:pointer}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);
+    border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px}
+  .front{background:var(--grape);color:#fff}
+  .front .w{font-family:"Fredoka";font-weight:700;font-size:clamp(2rem,8vw,3rem)}
+  .front .flip-hint{position:absolute;bottom:14px;font-weight:800;opacity:.75;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+  .back-face{background:#fff;color:var(--ink);transform:rotateY(180deg)}
+  .back-face .d{font-weight:700;font-size:clamp(1.1rem,4.5vw,1.5rem);line-height:1.4}
+  .say{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;
+    border:3px solid var(--ink);background:#fff;color:var(--ink);font-size:1.3rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    box-shadow:0 4px 0 rgba(42,37,80,.18);transition:transform .07s, box-shadow .07s;z-index:2}
+  .say:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(42,37,80,.18)}
+  .say:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(42,37,80,.18)}
+  .say.speaking{background:var(--sun);animation:sayPulse .6s ease-in-out infinite}
+  @keyframes sayPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+  /* spelling */
+  .spell-in{font:inherit;font-family:"Fredoka";font-weight:600;font-size:1.5rem;text-align:center;
+    width:100%;max-width:420px;border:3px solid var(--ink);border-radius:16px;padding:14px;
+    color:var(--ink);letter-spacing:2px}
+  .spell-in:focus{outline:none;border-color:var(--grape);box-shadow:0 0 0 4px rgba(108,92,231,.2)}
+  .reveal{font-family:"Fredoka";font-weight:600;color:var(--ink-soft);font-size:1.1rem;letter-spacing:6px;margin-top:6px}
+
+  /* memory match */
+  .match-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:560px){.match-grid{grid-template-columns:repeat(2,1fr)}}
+  .tile{aspect-ratio:1/1.05;border:3px solid var(--ink);border-radius:16px;cursor:pointer;
+    background:var(--sun);font:inherit;display:flex;align-items:center;justify-content:center;
+    text-align:center;padding:8px;font-weight:800;font-size:.85rem;line-height:1.2;color:var(--ink);
+    transition:transform .1s, background .15s}
+  .tile.word{font-family:"Fredoka";font-size:1.05rem}
+  .tile.hidden{background:var(--grape);color:transparent}
+  .tile.hidden::after{content:"?";color:#fff;font-family:"Fredoka";font-size:1.6rem}
+  .tile.matched{background:var(--mint);color:#fff;cursor:default;opacity:.85}
+  .tile.sel{transform:scale(.95);outline:4px solid var(--coral);outline-offset:-2px}
+
+  /* shared controls */
+  .controls{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+  .btn{font-family:"Fredoka";font-weight:600;font-size:1.05rem;cursor:pointer;border:3px solid var(--ink);
+    border-radius:999px;padding:12px 26px;background:var(--grape);color:#fff;box-shadow:0 6px 0 var(--grape-dark);
+    transition:transform .07s, box-shadow .07s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--grape-dark)}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--grape-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 6px 0 rgba(42,37,80,.15)}
+  .btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:0 6px 0 var(--grape-dark)}
+
+  .feedback{text-align:center;font-family:"Fredoka";font-weight:600;font-size:1.3rem;min-height:1.6em;margin-top:18px}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .progress{height:12px;background:#E4DEFB;border:3px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:20px}
+  .progress span{display:block;height:100%;background:var(--coral);width:0;transition:width .3s}
+
+  /* win screen */
+  .win{text-align:center;padding:30px 10px}
+  .win .em{font-size:4rem}
+  .win h3{font-family:"Fredoka";font-weight:700;font-size:2rem;margin:10px 0 4px}
+  .win p{color:var(--ink-soft);font-weight:700;font-size:1.15rem;margin:0 0 8px}
+
+  /* confetti */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  footer{text-align:center;color:var(--ink-soft);font-weight:700;font-size:.85rem;margin-top:34px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="badge"><span class="dot"></span>Vocabulary Games</span>
+    <h1>Word <span class="pop">Lab</span></h1>
+    <p class="tag">Learn new words by playing. Pick a level, then pick a game!</p>
+
+    <div class="levels" role="group" aria-label="Choose a word level">
+      <button class="level" data-level="elementary" aria-pressed="true">🌱 Elementary</button>
+      <button class="level" data-level="middle" aria-pressed="false">🚀 Middle School</button>
+      <button class="level" data-level="huge" aria-pressed="false">📚 Big List (10k)</button>
+      <button class="level" data-level="rare" aria-pressed="false">💎 Rare Words</button>
+    </div>
+    <p class="wordcount" id="wordcount"></p>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn ghost" id="newWords" style="font-size:.95rem;padding:9px 20px">🔀 New words</button>
+    </div>
+  </header>
+
+  <!-- GAME PICKER -->
+  <section id="menu" class="grid">
+    <button class="game-card c1" data-game="flashcards">
+      <span class="stripe"></span><span class="ic">🃏</span>
+      <h3>Flashcards</h3><p>Flip cards to learn each word and what it means.</p>
+    </button>
+    <button class="game-card c2" data-game="quiz">
+      <span class="stripe"></span><span class="ic">❓</span>
+      <h3>Meaning Quiz</h3><p>Read a word, then pick the right meaning.</p>
+    </button>
+    <button class="game-card c3" data-game="match">
+      <span class="stripe"></span><span class="ic">🧩</span>
+      <h3>Memory Match</h3><p>Match each word to its meaning. Find all the pairs!</p>
+    </button>
+    <button class="game-card c4" data-game="spell">
+      <span class="stripe"></span><span class="ic">✏️</span>
+      <h3>Spelling Bee</h3><p>See a meaning, then spell the word yourself.</p>
+    </button>
+  </section>
+
+  <!-- GAME STAGE -->
+  <section id="stage" class="stage">
+    <div class="topbar">
+      <button class="back" id="backBtn">← All games</button>
+      <div class="score">⭐ <span id="scoreVal">0</span></div>
+    </div>
+    <div class="panel" id="panel"></div>
+  </section>
+
+  <footer>Made for curious word collectors 📚</footer>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ============ WORD DATA ============ */
+/* Big word banks. On every page load a fresh random subset (WORD_COUNT words)
+   is chosen — see the WORD SET section below. */
+const WORDS = {
+  elementary: [
+    {w:"tiny", d:"very small"},
+    {w:"bright", d:"giving off a lot of light; shining"},
+    {w:"messy", d:"not neat; in disorder"},
+    {w:"calm", d:"quiet and peaceful; not upset"},
+    {w:"sticky", d:"able to cling to things"},
+    {w:"eager", d:"really wanting to do something"},
+    {w:"steep", d:"sloping up or down very sharply"},
+    {w:"honest", d:"truthful; not lying"},
+    {w:"fierce", d:"strong, wild, and a little scary"},
+    {w:"smooth", d:"having an even surface; not bumpy"},
+    {w:"hollow", d:"empty on the inside"},
+    {w:"jolly", d:"cheerful and full of fun"},
+    {w:"damp", d:"a little bit wet"},
+    {w:"swift", d:"fast and quick"},
+    {w:"rough", d:"not smooth; bumpy or uneven"},
+    {w:"plump", d:"a little round and full"},
+    {w:"shy", d:"nervous around other people"},
+    {w:"crisp", d:"firm and fresh; breaks with a snap"},
+    {w:"odd", d:"strange or unusual"},
+    {w:"proud", d:"feeling good about something you did"},
+    {w:"brave", d:"ready to face danger or pain"},
+    {w:"gentle", d:"soft, kind, and careful"},
+    {w:"clever", d:"quick to learn or understand"},
+    {w:"weary", d:"very tired"},
+    {w:"ancient", d:"very, very old"},
+    {w:"fragile", d:"easily broken"},
+    {w:"slippery", d:"hard to hold; it slides easily"},
+    {w:"gigantic", d:"extremely big"},
+    {w:"narrow", d:"not wide; thin from side to side"},
+    {w:"fluffy", d:"soft and puffy, like a cloud"},
+    {w:"sturdy", d:"strong and not easily broken"},
+    {w:"gloomy", d:"dark and sad"},
+    {w:"curious", d:"wanting to learn or know more"},
+    {w:"polite", d:"having good manners"},
+    {w:"stubborn", d:"not willing to change your mind"},
+    {w:"generous", d:"happy to share and give"},
+    {w:"timid", d:"shy and easily frightened"},
+    {w:"cozy", d:"warm, snug, and comfortable"},
+    {w:"vast", d:"very large in size or amount"},
+    {w:"dull", d:"not sharp, or not interesting"},
+    {w:"rapid", d:"very fast"},
+    {w:"faint", d:"weak, dim, or hard to notice"},
+    {w:"sour", d:"having a sharp, tangy taste like a lemon"},
+    {w:"bitter", d:"having a strong, sharp taste that isn't sweet"},
+    {w:"dizzy", d:"feeling like everything is spinning"},
+    {w:"greedy", d:"wanting much more than you need"},
+    {w:"loyal", d:"faithful; always sticking by someone"},
+    {w:"nimble", d:"quick and light in movement"},
+    {w:"drowsy", d:"sleepy"},
+    {w:"ripe", d:"fully grown and ready to eat"},
+    {w:"spotless", d:"perfectly clean"},
+    {w:"soggy", d:"very wet and soft"},
+    {w:"chilly", d:"a little cold"},
+    {w:"glum", d:"quiet and sad"},
+    {w:"fond", d:"liking someone or something a lot"},
+    {w:"brisk", d:"quick and lively"},
+    {w:"plain", d:"simple; not fancy"},
+    {w:"tame", d:"gentle and not wild"},
+    {w:"keen", d:"very interested or eager"},
+    {w:"murky", d:"dark and hard to see through"},
+    {w:"sleek", d:"smooth, shiny, and neat"},
+    {w:"huge", d:"very big"},
+    {w:"tall", d:"having great height"},
+    {w:"short", d:"not tall; small in height"},
+    {w:"wide", d:"large from side to side"},
+    {w:"thick", d:"wide through the middle; not thin"},
+    {w:"thin", d:"not thick; slim"},
+    {w:"heavy", d:"weighing a lot"},
+    {w:"light", d:"not heavy; easy to lift"},
+    {w:"soft", d:"nice to touch; not hard"},
+    {w:"hard", d:"firm and solid; not soft"},
+    {w:"warm", d:"a little hot in a pleasant way"},
+    {w:"cool", d:"a little cold in a pleasant way"},
+    {w:"hot", d:"having a high temperature"},
+    {w:"cold", d:"having a low temperature"},
+    {w:"wet", d:"covered or soaked with water"},
+    {w:"dry", d:"not wet"},
+    {w:"clean", d:"free from dirt"},
+    {w:"dirty", d:"covered with dirt or mud"},
+    {w:"new", d:"made or bought a short time ago"},
+    {w:"old", d:"having lived or existed a long time"},
+    {w:"young", d:"in the early part of life"},
+    {w:"fresh", d:"new and not spoiled"},
+    {w:"empty", d:"having nothing inside"},
+    {w:"full", d:"holding as much as possible"},
+    {w:"loud", d:"making a lot of noise"},
+    {w:"quiet", d:"making little or no noise"},
+    {w:"fast", d:"moving with great speed"},
+    {w:"slow", d:"not moving quickly"},
+    {w:"strong", d:"having a lot of power"},
+    {w:"weak", d:"not strong"},
+    {w:"happy", d:"feeling glad and pleased"},
+    {w:"sad", d:"feeling unhappy"},
+    {w:"angry", d:"feeling mad or upset"},
+    {w:"scared", d:"feeling afraid"},
+    {w:"sleepy", d:"ready or wanting to sleep"},
+    {w:"hungry", d:"wanting to eat"},
+    {w:"thirsty", d:"wanting to drink"},
+    {w:"funny", d:"making you laugh"},
+    {w:"silly", d:"playful and a bit foolish"},
+    {w:"kind", d:"friendly and caring"},
+    {w:"mean", d:"unkind or cruel"},
+    {w:"nice", d:"pleasant and friendly"},
+    {w:"rude", d:"not polite"},
+    {w:"helpful", d:"giving useful help"},
+    {w:"lazy", d:"not wanting to work"},
+    {w:"busy", d:"having a lot to do"},
+    {w:"careful", d:"paying close attention so nothing goes wrong"},
+    {w:"careless", d:"not paying enough attention"},
+    {w:"neat", d:"tidy and well arranged"},
+    {w:"wise", d:"able to make good choices"},
+    {w:"smart", d:"quick to learn and think"},
+    {w:"foolish", d:"not showing good sense"},
+    {w:"lucky", d:"having good things happen by chance"},
+    {w:"safe", d:"free from danger"},
+    {w:"dangerous", d:"able to cause harm"},
+    {w:"sharp", d:"having a fine edge that can cut"},
+    {w:"blunt", d:"not sharp"},
+    {w:"deep", d:"going far down"},
+    {w:"shallow", d:"not deep"},
+    {w:"high", d:"far above the ground"},
+    {w:"low", d:"close to the ground"},
+    {w:"near", d:"not far away"},
+    {w:"far", d:"a long way off"},
+    {w:"early", d:"before the usual time"},
+    {w:"late", d:"after the usual time"},
+    {w:"dark", d:"having little or no light"},
+    {w:"shiny", d:"reflecting light; glossy"},
+    {w:"sparkly", d:"shining with tiny flashes of light"},
+    {w:"colorful", d:"having many bright colors"},
+    {w:"pale", d:"light in color; not bright"},
+    {w:"sweet", d:"tasting like sugar"},
+    {w:"salty", d:"tasting of salt"},
+    {w:"spicy", d:"having a hot, strong flavor"},
+    {w:"juicy", d:"full of juice"},
+    {w:"crunchy", d:"making a sharp sound when bitten"},
+    {w:"chewy", d:"needing a lot of chewing"},
+    {w:"bumpy", d:"having many small lumps"},
+    {w:"flat", d:"smooth and level"},
+    {w:"round", d:"shaped like a circle or ball"},
+    {w:"square", d:"having four equal straight sides"},
+    {w:"curly", d:"having curls or bends"},
+    {w:"straight", d:"not bent or curved"},
+    {w:"fuzzy", d:"covered with soft, short hairs"},
+    {w:"prickly", d:"covered with sharp points"},
+    {w:"gooey", d:"soft, sticky, and wet"},
+    {w:"puppy", d:"a young dog"},
+    {w:"kitten", d:"a young cat"},
+    {w:"foal", d:"a young horse"},
+    {w:"calf", d:"a young cow"},
+    {w:"lamb", d:"a young sheep"},
+    {w:"piglet", d:"a young pig"},
+    {w:"chick", d:"a baby chicken"},
+    {w:"duckling", d:"a young duck"},
+    {w:"cub", d:"a young bear, lion, or fox"},
+    {w:"joey", d:"a baby kangaroo"},
+    {w:"beaver", d:"a furry animal that builds dams in rivers"},
+    {w:"otter", d:"a playful animal that swims and lives near water"},
+    {w:"badger", d:"a stocky animal that digs burrows underground"},
+    {w:"hedgehog", d:"a small animal covered in sharp spines"},
+    {w:"squirrel", d:"a small bushy-tailed animal that gathers nuts"},
+    {w:"chipmunk", d:"a small striped animal like a tiny squirrel"},
+    {w:"raccoon", d:"a furry animal with a black mask and ringed tail"},
+    {w:"skunk", d:"an animal that sprays a strong smell to protect itself"},
+    {w:"moose", d:"a very large deer with wide flat antlers"},
+    {w:"deer", d:"a graceful animal with hooves, often with antlers"},
+    {w:"rabbit", d:"a small furry animal with long ears that hops"},
+    {w:"hare", d:"a fast animal like a large, long-legged rabbit"},
+    {w:"mole", d:"a small animal that digs tunnels under the ground"},
+    {w:"bat", d:"a flying animal that comes out mostly at night"},
+    {w:"owl", d:"a bird that hunts at night and says hoo"},
+    {w:"eagle", d:"a large, powerful bird that hunts from the sky"},
+    {w:"hawk", d:"a sharp-eyed bird that hunts smaller animals"},
+    {w:"sparrow", d:"a small common brown bird"},
+    {w:"robin", d:"a songbird with a red or orange chest"},
+    {w:"crow", d:"a large, clever black bird"},
+    {w:"parrot", d:"a colorful bird that can copy sounds and words"},
+    {w:"penguin", d:"a black-and-white bird that swims but can't fly"},
+    {w:"flamingo", d:"a tall pink bird that stands on one leg"},
+    {w:"peacock", d:"a bird with a huge, colorful fan of tail feathers"},
+    {w:"ostrich", d:"the largest bird; it runs fast but cannot fly"},
+    {w:"swan", d:"a graceful white water bird with a long neck"},
+    {w:"seagull", d:"a gray-and-white bird that lives near the sea"},
+    {w:"dolphin", d:"a smart sea animal that leaps and clicks"},
+    {w:"whale", d:"the largest animal in the ocean"},
+    {w:"shark", d:"a large fish with sharp teeth"},
+    {w:"octopus", d:"a sea animal with eight long arms"},
+    {w:"crab", d:"a sea animal with a hard shell and claws"},
+    {w:"lobster", d:"a sea animal with big claws and a hard shell"},
+    {w:"jellyfish", d:"a soft, see-through sea animal that can sting"},
+    {w:"starfish", d:"a sea animal shaped like a star"},
+    {w:"seahorse", d:"a tiny sea animal with a curled tail"},
+    {w:"turtle", d:"a reptile with a hard shell it can hide in"},
+    {w:"tortoise", d:"a slow land turtle with a dome shell"},
+    {w:"frog", d:"a small jumping animal that lives in and near water"},
+    {w:"toad", d:"a frog-like animal with dry, bumpy skin"},
+    {w:"lizard", d:"a small reptile with four legs and a long tail"},
+    {w:"snake", d:"a long reptile with no legs"},
+    {w:"crocodile", d:"a large reptile with strong jaws that lives in rivers"},
+    {w:"alligator", d:"a large reptile like a crocodile with a wider snout"},
+    {w:"elephant", d:"a huge gray animal with a long trunk and big ears"},
+    {w:"giraffe", d:"a tall animal with a very long neck"},
+    {w:"zebra", d:"a horse-like animal with black-and-white stripes"},
+    {w:"lion", d:"a large wild cat called the king of the jungle"},
+    {w:"tiger", d:"a large wild cat with orange-and-black stripes"},
+    {w:"leopard", d:"a wild cat with a spotted coat"},
+    {w:"cheetah", d:"the fastest land animal; a spotted wild cat"},
+    {w:"monkey", d:"a clever animal that often climbs trees"},
+    {w:"gorilla", d:"the largest ape; a strong, gentle animal"},
+    {w:"kangaroo", d:"an animal that hops and carries its baby in a pouch"},
+    {w:"koala", d:"a furry animal that eats leaves and lives in trees"},
+    {w:"panda", d:"a black-and-white bear that eats bamboo"},
+    {w:"camel", d:"a desert animal with one or two humps"},
+    {w:"rhinoceros", d:"a huge animal with one or two horns on its nose"},
+    {w:"hippopotamus", d:"a huge animal that spends much of its day in water"},
+    {w:"wolf", d:"a wild animal that looks like a large dog"},
+    {w:"fox", d:"a clever wild animal with a bushy tail"},
+    {w:"bear", d:"a large, heavy animal with thick fur"},
+    {w:"butterfly", d:"an insect with large, colorful wings"},
+    {w:"caterpillar", d:"a small crawling creature that becomes a butterfly"},
+    {w:"ladybug", d:"a small round beetle with spots"},
+    {w:"bee", d:"an insect that makes honey and can sting"},
+    {w:"wasp", d:"a stinging insect with a narrow waist"},
+    {w:"ant", d:"a tiny insect that lives in large groups"},
+    {w:"spider", d:"a creature with eight legs that spins webs"},
+    {w:"beetle", d:"an insect with a hard shell over its wings"},
+    {w:"grasshopper", d:"a jumping insect that makes a chirping sound"},
+    {w:"cricket", d:"an insect that chirps, often at night"},
+    {w:"dragonfly", d:"an insect with long wings that darts over water"},
+    {w:"moth", d:"an insect like a butterfly that flies at night"},
+    {w:"firefly", d:"a beetle that glows in the dark"},
+    {w:"snail", d:"a small soft animal that carries a shell"},
+    {w:"worm", d:"a long, soft creature with no legs that lives in soil"},
+    {w:"forest", d:"a large area thick with trees"},
+    {w:"jungle", d:"a hot forest with thick plants and many animals"},
+    {w:"desert", d:"a dry, sandy place with little rain"},
+    {w:"meadow", d:"a field of grass and wildflowers"},
+    {w:"valley", d:"low land between hills or mountains"},
+    {w:"mountain", d:"a very high, steep piece of land"},
+    {w:"hill", d:"a raised piece of land, lower than a mountain"},
+    {w:"cliff", d:"a high, steep face of rock"},
+    {w:"cave", d:"a hollow space inside a hill or under the ground"},
+    {w:"river", d:"a large stream of water flowing to the sea"},
+    {w:"stream", d:"a small, narrow flow of water"},
+    {w:"lake", d:"a large body of water surrounded by land"},
+    {w:"pond", d:"a small body of still water"},
+    {w:"ocean", d:"a huge body of salt water"},
+    {w:"sea", d:"a large body of salt water"},
+    {w:"beach", d:"the sandy land at the edge of the sea"},
+    {w:"island", d:"land with water all around it"},
+    {w:"waterfall", d:"water falling straight down from a height"},
+    {w:"rainbow", d:"an arc of colors in the sky after rain"},
+    {w:"cloud", d:"a white or gray mass floating in the sky"},
+    {w:"thunder", d:"the loud sound that follows lightning"},
+    {w:"lightning", d:"a bright flash of electricity in the sky"},
+    {w:"storm", d:"rough weather with strong wind and rain"},
+    {w:"breeze", d:"a light, gentle wind"},
+    {w:"fog", d:"a thick cloud near the ground that is hard to see through"},
+    {w:"frost", d:"a thin layer of ice on cold surfaces"},
+    {w:"icicle", d:"a hanging spike of ice"},
+    {w:"snowflake", d:"a single tiny piece of falling snow"},
+    {w:"sunshine", d:"the light and warmth of the sun"},
+    {w:"shadow", d:"the dark shape made when something blocks light"},
+    {w:"apple", d:"a round, crisp fruit that grows on trees"},
+    {w:"banana", d:"a long yellow fruit with a soft inside"},
+    {w:"orange", d:"a round, juicy citrus fruit"},
+    {w:"grape", d:"a small, round, juicy fruit that grows in bunches"},
+    {w:"strawberry", d:"a small red fruit with tiny seeds on the outside"},
+    {w:"blueberry", d:"a small, round, sweet blue fruit"},
+    {w:"cherry", d:"a small, round red fruit with a pit"},
+    {w:"peach", d:"a soft, fuzzy fruit with sweet juice"},
+    {w:"pear", d:"a sweet fruit that is wide at the bottom"},
+    {w:"plum", d:"a smooth, round purple or red fruit"},
+    {w:"lemon", d:"a sour yellow citrus fruit"},
+    {w:"lime", d:"a small, sour green citrus fruit"},
+    {w:"watermelon", d:"a large fruit with a green rind and sweet red inside"},
+    {w:"pineapple", d:"a spiky tropical fruit that is sweet inside"},
+    {w:"mango", d:"a sweet, juicy tropical fruit"},
+    {w:"melon", d:"a large, round, juicy fruit"},
+    {w:"coconut", d:"a large brown fruit with a hard shell and white inside"},
+    {w:"carrot", d:"a long orange vegetable that grows underground"},
+    {w:"potato", d:"a round vegetable that grows underground"},
+    {w:"tomato", d:"a round, juicy red fruit used as a vegetable"},
+    {w:"onion", d:"a round vegetable with a strong smell and taste"},
+    {w:"pepper", d:"a crunchy vegetable that can be sweet or spicy"},
+    {w:"cucumber", d:"a long, green, cool vegetable"},
+    {w:"lettuce", d:"a leafy green vegetable used in salads"},
+    {w:"spinach", d:"a leafy green vegetable that is good for you"},
+    {w:"broccoli", d:"a green vegetable shaped like a little tree"},
+    {w:"corn", d:"a yellow vegetable with kernels on a cob"},
+    {w:"peas", d:"small, round green vegetables that grow in a pod"},
+    {w:"beans", d:"seeds from a plant, often cooked and eaten"},
+    {w:"mushroom", d:"a soft fungus that some people eat"},
+    {w:"pumpkin", d:"a large, round orange vegetable"},
+    {w:"bread", d:"a baked food made from flour"},
+    {w:"butter", d:"a soft, yellow food made from milk"},
+    {w:"cheese", d:"a food made from milk that can be soft or hard"},
+    {w:"egg", d:"an oval food laid by a hen"},
+    {w:"milk", d:"a white drink that comes from cows"},
+    {w:"yogurt", d:"a thick, creamy food made from milk"},
+    {w:"honey", d:"a sweet, sticky food made by bees"},
+    {w:"sugar", d:"a sweet white powder used in food"},
+    {w:"salt", d:"a white seasoning that makes food taste salty"},
+    {w:"rice", d:"small white grains that are cooked and eaten"},
+    {w:"pasta", d:"a food made from flour and water, like spaghetti"},
+    {w:"soup", d:"a warm liquid food with vegetables or meat"},
+    {w:"cereal", d:"a breakfast food often eaten with milk"},
+    {w:"sandwich", d:"food placed between two slices of bread"},
+    {w:"pizza", d:"a flat bread topped with sauce and cheese"},
+    {w:"cake", d:"a sweet baked food often eaten at parties"},
+    {w:"cookie", d:"a small, sweet baked treat"},
+    {w:"pie", d:"a baked dish with a crust and a filling"},
+    {w:"chocolate", d:"a sweet brown treat made from cacao"},
+    {w:"candy", d:"a sweet treat made mostly of sugar"},
+    {w:"juice", d:"a drink made from squeezed fruit"},
+    {w:"water", d:"a clear liquid we drink to stay alive"},
+    {w:"head", d:"the top part of the body that holds the brain"},
+    {w:"hair", d:"the soft threads that grow on the head"},
+    {w:"face", d:"the front of the head"},
+    {w:"forehead", d:"the part of the face above the eyes"},
+    {w:"eye", d:"the body part used for seeing"},
+    {w:"eyebrow", d:"the line of hair above each eye"},
+    {w:"eyelash", d:"a short hair growing on the edge of the eyelid"},
+    {w:"nose", d:"the body part used for smelling and breathing"},
+    {w:"mouth", d:"the body part used for eating and talking"},
+    {w:"lip", d:"one of the two soft edges of the mouth"},
+    {w:"tooth", d:"a hard white part of the mouth used for biting"},
+    {w:"tongue", d:"the soft body part in the mouth used for tasting"},
+    {w:"ear", d:"the body part used for hearing"},
+    {w:"cheek", d:"the soft side of the face"},
+    {w:"chin", d:"the part of the face below the mouth"},
+    {w:"neck", d:"the part that joins the head to the body"},
+    {w:"shoulder", d:"the part where the arm joins the body"},
+    {w:"arm", d:"the body part between the shoulder and the hand"},
+    {w:"elbow", d:"the bending joint in the middle of the arm"},
+    {w:"wrist", d:"the joint that connects the hand to the arm"},
+    {w:"hand", d:"the body part at the end of the arm"},
+    {w:"finger", d:"one of the five parts at the end of the hand"},
+    {w:"thumb", d:"the short, thick finger on each hand"},
+    {w:"knuckle", d:"a joint in the finger"},
+    {w:"chest", d:"the front of the body between the neck and stomach"},
+    {w:"stomach", d:"the body part that holds food after you eat"},
+    {w:"back", d:"the rear part of the body"},
+    {w:"hip", d:"the part of the body where the leg meets the side"},
+    {w:"leg", d:"the body part used for standing and walking"},
+    {w:"knee", d:"the bending joint in the middle of the leg"},
+    {w:"ankle", d:"the joint that connects the foot to the leg"},
+    {w:"foot", d:"the body part at the end of the leg"},
+    {w:"toe", d:"one of the five parts at the end of the foot"},
+    {w:"heel", d:"the back part of the foot"},
+    {w:"skin", d:"the soft covering over the whole body"},
+    {w:"bone", d:"a hard white part inside the body"},
+    {w:"muscle", d:"the part of the body that helps you move"},
+    {w:"heart", d:"the body part that pumps blood"},
+    {w:"brain", d:"the body part that controls thinking"},
+    {w:"lung", d:"the body part used for breathing"},
+    {w:"house", d:"a building where people live"},
+    {w:"home", d:"the place where someone lives"},
+    {w:"roof", d:"the covering on top of a building"},
+    {w:"wall", d:"the side of a room or building"},
+    {w:"floor", d:"the part of a room you walk on"},
+    {w:"ceiling", d:"the top inside surface of a room"},
+    {w:"door", d:"the part you open to go in or out"},
+    {w:"window", d:"an opening in a wall that lets in light"},
+    {w:"stairs", d:"steps that lead from one floor to another"},
+    {w:"kitchen", d:"the room where food is cooked"},
+    {w:"bedroom", d:"the room where you sleep"},
+    {w:"bathroom", d:"the room with a sink and a toilet"},
+    {w:"garden", d:"a piece of land for growing plants"},
+    {w:"fence", d:"a barrier around a yard or field"},
+    {w:"chimney", d:"a pipe that lets smoke out of a building"},
+    {w:"table", d:"furniture with a flat top and legs"},
+    {w:"chair", d:"furniture you sit on"},
+    {w:"sofa", d:"a soft, long seat for several people"},
+    {w:"bed", d:"furniture you sleep on"},
+    {w:"pillow", d:"a soft cushion for resting your head"},
+    {w:"blanket", d:"a warm covering used on a bed"},
+    {w:"lamp", d:"a device that gives light"},
+    {w:"mirror", d:"a smooth surface that shows your reflection"},
+    {w:"clock", d:"a device that shows the time"},
+    {w:"shelf", d:"a flat board for holding things"},
+    {w:"drawer", d:"a box that slides in and out of furniture"},
+    {w:"cupboard", d:"a cabinet with shelves for storing things"},
+    {w:"pencil", d:"a tool for writing or drawing"},
+    {w:"pen", d:"a tool that writes with ink"},
+    {w:"crayon", d:"a colored stick used for drawing"},
+    {w:"marker", d:"a pen with a thick, colored tip"},
+    {w:"eraser", d:"a small rubber that removes pencil marks"},
+    {w:"ruler", d:"a flat tool for measuring and drawing straight lines"},
+    {w:"scissors", d:"a tool with two blades for cutting"},
+    {w:"glue", d:"a sticky liquid that holds things together"},
+    {w:"paper", d:"thin material used for writing and drawing"},
+    {w:"notebook", d:"a book with blank pages for writing"},
+    {w:"book", d:"pages with words and pictures bound together"},
+    {w:"backpack", d:"a bag worn on the back to carry things"},
+    {w:"desk", d:"a table used for writing or working"},
+    {w:"chalk", d:"a soft white stick for writing on a board"},
+    {w:"chalkboard", d:"a dark board to write on with chalk"},
+    {w:"classroom", d:"a room where students learn"},
+    {w:"teacher", d:"a person who helps students learn"},
+    {w:"student", d:"a person who is learning at school"},
+    {w:"lesson", d:"something taught or learned"},
+    {w:"homework", d:"schoolwork done at home"},
+    {w:"library", d:"a place full of books to borrow and read"},
+    {w:"alphabet", d:"the set of letters used for writing"},
+    {w:"number", d:"a symbol that shows how many"},
+    {w:"letter", d:"a symbol used in writing words"},
+    {w:"word", d:"a group of letters that means something"},
+    {w:"sentence", d:"a group of words that tells a complete idea"},
+    {w:"story", d:"a tale of real or made-up events"},
+    {w:"question", d:"something you ask to learn an answer"},
+    {w:"answer", d:"the reply to a question"},
+    {w:"spelling", d:"putting letters in the right order to make words"},
+    {w:"shirt", d:"clothing worn on the top of the body"},
+    {w:"pants", d:"clothing worn on the legs"},
+    {w:"dress", d:"clothing that hangs from the shoulders for the body"},
+    {w:"skirt", d:"clothing worn around the waist and legs"},
+    {w:"jacket", d:"a short coat worn for warmth"},
+    {w:"coat", d:"a heavy piece of clothing worn outside"},
+    {w:"sweater", d:"a warm knitted top"},
+    {w:"hat", d:"clothing worn on the head"},
+    {w:"cap", d:"a soft hat, often with a brim in front"},
+    {w:"scarf", d:"a piece of cloth worn around the neck"},
+    {w:"gloves", d:"coverings that keep the hands warm"},
+    {w:"mittens", d:"hand coverings with one part for all fingers"},
+    {w:"socks", d:"soft coverings worn on the feet"},
+    {w:"shoes", d:"coverings worn on the feet for walking"},
+    {w:"boots", d:"tall shoes that cover the ankle or leg"},
+    {w:"sandals", d:"open shoes worn in warm weather"},
+    {w:"belt", d:"a strap worn around the waist"},
+    {w:"button", d:"a small round fastener on clothes"},
+    {w:"zipper", d:"a fastener that joins two edges of cloth"},
+    {w:"pocket", d:"a small cloth pouch in clothing"},
+    {w:"car", d:"a vehicle with four wheels that people drive"},
+    {w:"truck", d:"a large vehicle for carrying heavy loads"},
+    {w:"bus", d:"a long vehicle that carries many people"},
+    {w:"train", d:"a line of cars pulled along rails"},
+    {w:"airplane", d:"a flying vehicle with wings and engines"},
+    {w:"helicopter", d:"a flying vehicle with spinning blades on top"},
+    {w:"boat", d:"a small vehicle that travels on water"},
+    {w:"ship", d:"a large vehicle that travels on the sea"},
+    {w:"bicycle", d:"a vehicle with two wheels that you pedal"},
+    {w:"scooter", d:"a vehicle you ride by pushing with one foot"},
+    {w:"motorcycle", d:"a vehicle like a heavy two-wheeled bicycle with an engine"},
+    {w:"rocket", d:"a vehicle that flies into space"},
+    {w:"wagon", d:"a cart with four wheels for pulling loads"},
+    {w:"tractor", d:"a strong vehicle used on farms"},
+    {w:"ambulance", d:"a vehicle that rushes sick people to the hospital"},
+    {w:"wheel", d:"a round part that turns to move a vehicle"},
+    {w:"engine", d:"the part that makes a machine or vehicle run"},
+    {w:"sail", d:"a large cloth that catches wind to move a boat"},
+    {w:"anchor", d:"a heavy object that keeps a boat in place"},
+    {w:"doctor", d:"a person who helps sick people get well"},
+    {w:"nurse", d:"a person who cares for sick or hurt people"},
+    {w:"dentist", d:"a doctor who takes care of teeth"},
+    {w:"firefighter", d:"a person who puts out fires"},
+    {w:"police", d:"people who keep others safe and enforce laws"},
+    {w:"farmer", d:"a person who grows crops and raises animals"},
+    {w:"baker", d:"a person who makes bread and cakes"},
+    {w:"chef", d:"a person who cooks food in a kitchen"},
+    {w:"pilot", d:"a person who flies an airplane"},
+    {w:"sailor", d:"a person who works on a ship"},
+    {w:"artist", d:"a person who makes art"},
+    {w:"musician", d:"a person who plays or makes music"},
+    {w:"singer", d:"a person who sings songs"},
+    {w:"dancer", d:"a person who dances"},
+    {w:"writer", d:"a person who writes books or stories"},
+    {w:"scientist", d:"a person who studies how things work"},
+    {w:"builder", d:"a person who builds houses or buildings"},
+    {w:"plumber", d:"a person who fixes pipes and water systems"},
+    {w:"mechanic", d:"a person who fixes cars and machines"},
+    {w:"mailcarrier", d:"a person who delivers mail"},
+    {w:"librarian", d:"a person who works in a library"},
+    {w:"veterinarian", d:"a doctor who takes care of animals"},
+    {w:"astronaut", d:"a person who travels into space"},
+    {w:"king", d:"a male ruler of a country"},
+    {w:"queen", d:"a female ruler of a country"},
+    {w:"prince", d:"the son of a king or queen"},
+    {w:"princess", d:"the daughter of a king or queen"},
+    {w:"knight", d:"a soldier of long ago who wore armor"},
+    {w:"run", d:"to move quickly on your feet"},
+    {w:"walk", d:"to move on your feet at a steady pace"},
+    {w:"jump", d:"to push yourself up into the air"},
+    {w:"hop", d:"to jump on one foot or in small jumps"},
+    {w:"skip", d:"to move with light little leaps"},
+    {w:"crawl", d:"to move on hands and knees"},
+    {w:"climb", d:"to go up using hands and feet"},
+    {w:"swim", d:"to move through water using your body"},
+    {w:"dive", d:"to jump into water headfirst"},
+    {w:"slide", d:"to move smoothly across a surface"},
+    {w:"spin", d:"to turn around quickly"},
+    {w:"roll", d:"to turn over and over"},
+    {w:"fall", d:"to drop toward the ground"},
+    {w:"sit", d:"to rest on your bottom"},
+    {w:"stand", d:"to be up on your feet"},
+    {w:"lie", d:"to rest your body flat"},
+    {w:"kneel", d:"to rest on your knees"},
+    {w:"stretch", d:"to make your body or arms longer"},
+    {w:"bend", d:"to curve or fold something"},
+    {w:"push", d:"to press something away from you"},
+    {w:"pull", d:"to drag something toward you"},
+    {w:"lift", d:"to raise something up"},
+    {w:"carry", d:"to hold and move something"},
+    {w:"throw", d:"to send something through the air"},
+    {w:"catch", d:"to take hold of something moving"},
+    {w:"kick", d:"to hit something with your foot"},
+    {w:"hit", d:"to strike something"},
+    {w:"clap", d:"to slap your hands together"},
+    {w:"wave", d:"to move your hand to say hello or goodbye"},
+    {w:"point", d:"to show where something is with your finger"},
+    {w:"hug", d:"to hold someone close with your arms"},
+    {w:"hold", d:"to keep something in your hands"},
+    {w:"drop", d:"to let something fall"},
+    {w:"shake", d:"to move quickly back and forth"},
+    {w:"swing", d:"to move back and forth through the air"},
+    {w:"bounce", d:"to spring back after hitting something"},
+    {w:"chase", d:"to run after someone or something"},
+    {w:"hide", d:"to put yourself where you can't be seen"},
+    {w:"seek", d:"to look for something"},
+    {w:"build", d:"to make something by joining parts"},
+    {w:"break", d:"to split into pieces"},
+    {w:"fix", d:"to make something work again"},
+    {w:"cut", d:"to divide with something sharp"},
+    {w:"tear", d:"to pull apart into pieces"},
+    {w:"fold", d:"to bend something over itself"},
+    {w:"tie", d:"to fasten with a knot"},
+    {w:"open", d:"to make something not closed"},
+    {w:"close", d:"to shut something"},
+    {w:"fill", d:"to make something full"},
+    {w:"pour", d:"to make liquid flow out"},
+    {w:"spill", d:"to let liquid fall out by accident"},
+    {w:"stir", d:"to mix something with a spoon"},
+    {w:"mix", d:"to put different things together"},
+    {w:"bake", d:"to cook food in an oven"},
+    {w:"fry", d:"to cook food in hot oil"},
+    {w:"boil", d:"to heat liquid until it bubbles"},
+    {w:"taste", d:"to try the flavor of food"},
+    {w:"chew", d:"to grind food with your teeth"},
+    {w:"swallow", d:"to make food go down your throat"},
+    {w:"sip", d:"to drink in small amounts"},
+    {w:"bite", d:"to cut into something with your teeth"},
+    {w:"look", d:"to turn your eyes toward something"},
+    {w:"see", d:"to notice something with your eyes"},
+    {w:"watch", d:"to look at something for a while"},
+    {w:"stare", d:"to look at something for a long time"},
+    {w:"peek", d:"to take a quick, secret look"},
+    {w:"glance", d:"to look quickly"},
+    {w:"blink", d:"to open and close your eyes fast"},
+    {w:"listen", d:"to pay attention to a sound"},
+    {w:"hear", d:"to notice a sound with your ears"},
+    {w:"smell", d:"to notice something with your nose"},
+    {w:"touch", d:"to feel something with your hand"},
+    {w:"feel", d:"to sense something by touching"},
+    {w:"speak", d:"to say words out loud"},
+    {w:"talk", d:"to use words to share ideas"},
+    {w:"whisper", d:"to speak very softly"},
+    {w:"shout", d:"to call out very loudly"},
+    {w:"yell", d:"to cry out loudly"},
+    {w:"sing", d:"to make music with your voice"},
+    {w:"laugh", d:"to make happy sounds when something is funny"},
+    {w:"cry", d:"to shed tears when sad or hurt"},
+    {w:"smile", d:"to turn your mouth up to show you are happy"},
+    {w:"frown", d:"to turn your mouth down to show you are unhappy"},
+    {w:"yawn", d:"to open your mouth wide when sleepy"},
+    {w:"sneeze", d:"to push air out of your nose suddenly"},
+    {w:"cough", d:"to push air out of your throat with a sound"},
+    {w:"think", d:"to use your mind"},
+    {w:"know", d:"to be sure of something"},
+    {w:"learn", d:"to gain new knowledge or skill"},
+    {w:"remember", d:"to keep something in your mind"},
+    {w:"forget", d:"to fail to remember"},
+    {w:"guess", d:"to give an answer you are not sure of"},
+    {w:"dream", d:"to see pictures in your mind while sleeping"},
+    {w:"imagine", d:"to picture something in your mind"},
+    {w:"read", d:"to look at words and understand them"},
+    {w:"write", d:"to make letters and words"},
+    {w:"draw", d:"to make a picture with lines"},
+    {w:"paint", d:"to make a picture using colors"},
+    {w:"color", d:"to fill a picture with colors"},
+    {w:"count", d:"to say numbers in order"},
+    {w:"add", d:"to put numbers together"},
+    {w:"help", d:"to do something useful for someone"},
+    {w:"share", d:"to give part of something to others"},
+    {w:"give", d:"to hand something to someone"},
+    {w:"take", d:"to grab or receive something"},
+    {w:"keep", d:"to hold on to something"},
+    {w:"find", d:"to discover where something is"},
+    {w:"lose", d:"to no longer have something"},
+    {w:"buy", d:"to get something by paying money"},
+    {w:"sell", d:"to give something for money"},
+    {w:"pay", d:"to give money for something"},
+    {w:"save", d:"to keep money or things for later"},
+    {w:"sun", d:"the bright star that gives Earth light and warmth"},
+    {w:"moon", d:"the round object that shines in the night sky"},
+    {w:"star", d:"a tiny point of light in the night sky"},
+    {w:"sky", d:"the space above us where clouds and birds are"},
+    {w:"planet", d:"a large round object that orbits the sun"},
+    {w:"earth", d:"the planet we live on"},
+    {w:"space", d:"the area beyond Earth where stars and planets are"},
+    {w:"comet", d:"a ball of ice and dust with a glowing tail"},
+    {w:"meteor", d:"a streak of light from a rock burning in the sky"},
+    {w:"galaxy", d:"a huge group of stars in space"},
+    {w:"rain", d:"water that falls from clouds"},
+    {w:"snow", d:"soft white flakes of frozen water that fall"},
+    {w:"hail", d:"small balls of ice that fall from the sky"},
+    {w:"wind", d:"moving air"},
+    {w:"weather", d:"what it is like outside, like sunny or rainy"},
+    {w:"season", d:"one of the four parts of the year"},
+    {w:"spring", d:"the season when plants start to grow"},
+    {w:"summer", d:"the warmest season of the year"},
+    {w:"autumn", d:"the season when leaves fall; also called fall"},
+    {w:"winter", d:"the coldest season of the year"},
+    {w:"morning", d:"the early part of the day"},
+    {w:"noon", d:"the middle of the day, twelve o'clock"},
+    {w:"afternoon", d:"the part of the day after noon"},
+    {w:"evening", d:"the part of the day before night"},
+    {w:"night", d:"the dark part of the day when the sun is down"},
+    {w:"day", d:"the time when it is light outside"},
+    {w:"week", d:"a period of seven days"},
+    {w:"month", d:"one of the twelve parts of a year"},
+    {w:"year", d:"a period of twelve months"},
+    {w:"hour", d:"sixty minutes of time"},
+    {w:"minute", d:"sixty seconds of time"},
+    {w:"second", d:"a very short amount of time"},
+    {w:"today", d:"this day"},
+    {w:"yesterday", d:"the day before today"},
+    {w:"tomorrow", d:"the day after today"},
+    {w:"flower", d:"the colorful part of a plant"},
+    {w:"rose", d:"a flower with a sweet smell and thorns"},
+    {w:"tulip", d:"a smooth, cup-shaped spring flower"},
+    {w:"daisy", d:"a flower with white petals and a yellow center"},
+    {w:"sunflower", d:"a tall flower with a big yellow bloom"},
+    {w:"petal", d:"one of the soft colored parts of a flower"},
+    {w:"stem", d:"the long part that holds up a plant"},
+    {w:"root", d:"the part of a plant that grows underground"},
+    {w:"leaf", d:"the flat green part of a plant"},
+    {w:"branch", d:"an arm of a tree that grows from the trunk"},
+    {w:"trunk", d:"the thick main stem of a tree"},
+    {w:"bark", d:"the rough outer covering of a tree"},
+    {w:"seed", d:"the small part of a plant that grows into a new plant"},
+    {w:"sprout", d:"a tiny new plant just starting to grow"},
+    {w:"grass", d:"the thin green plants that cover the ground"},
+    {w:"bush", d:"a small, low plant with many branches"},
+    {w:"tree", d:"a tall plant with a trunk and branches"},
+    {w:"weed", d:"a wild plant that grows where it is not wanted"},
+    {w:"fruit", d:"the sweet part of a plant that holds seeds"},
+    {w:"vegetable", d:"a plant or part of a plant used as food"},
+    {w:"city", d:"a large town where many people live"},
+    {w:"town", d:"a place with homes and shops, smaller than a city"},
+    {w:"village", d:"a small group of homes in the countryside"},
+    {w:"country", d:"a land with its own people and rules"},
+    {w:"farm", d:"land where crops are grown and animals are raised"},
+    {w:"park", d:"an open place with grass and trees for play"},
+    {w:"zoo", d:"a place where wild animals are kept to see"},
+    {w:"museum", d:"a place that shows interesting or old things"},
+    {w:"hospital", d:"a place where sick people are cared for"},
+    {w:"school", d:"a place where children go to learn"},
+    {w:"store", d:"a place where things are sold"},
+    {w:"market", d:"a place where food and goods are sold"},
+    {w:"restaurant", d:"a place where people buy and eat meals"},
+    {w:"bank", d:"a place that keeps people's money safe"},
+    {w:"airport", d:"a place where airplanes take off and land"},
+    {w:"station", d:"a place where trains or buses stop"},
+    {w:"bridge", d:"a structure built to cross over water or a road"},
+    {w:"road", d:"a path for cars and trucks to travel on"},
+    {w:"street", d:"a road in a town with houses along it"},
+    {w:"path", d:"a narrow way to walk on"},
+    {w:"sidewalk", d:"a paved path for people to walk along"},
+    {w:"tunnel", d:"a passage that goes through or under something"},
+    {w:"tower", d:"a tall, narrow building or part of a building"},
+    {w:"castle", d:"a large, strong building where royalty lived"},
+    {w:"barn", d:"a farm building for animals and crops"},
+    {w:"toy", d:"an object children play with"},
+    {w:"ball", d:"a round object used in many games"},
+    {w:"doll", d:"a toy shaped like a person"},
+    {w:"blocks", d:"small pieces used to build things in play"},
+    {w:"kite", d:"a toy that flies in the wind on a string"},
+    {w:"puzzle", d:"a game with pieces you fit together"},
+    {w:"game", d:"an activity with rules played for fun"},
+    {w:"balloon", d:"a stretchy bag filled with air or gas"},
+    {w:"bubble", d:"a thin ball of liquid filled with air"},
+    {w:"drum", d:"an instrument you hit to make a beat"},
+    {w:"horn", d:"an instrument you blow to make a sound"},
+    {w:"bell", d:"a metal object that rings when struck"},
+    {w:"whistle", d:"a small object that makes a sharp sound when blown"},
+    {w:"flag", d:"a piece of cloth with colors or patterns"},
+    {w:"gift", d:"something given to someone as a present"},
+    {w:"present", d:"a gift given to someone"},
+    {w:"party", d:"a gathering of people to have fun"},
+    {w:"birthday", d:"the day someone was born, celebrated each year"},
+    {w:"holiday", d:"a special day off for celebration or rest"},
+    {w:"mother", d:"a female parent"},
+    {w:"father", d:"a male parent"},
+    {w:"parent", d:"a mother or a father"},
+    {w:"sister", d:"a girl with the same parents as you"},
+    {w:"brother", d:"a boy with the same parents as you"},
+    {w:"baby", d:"a very young child"},
+    {w:"child", d:"a young boy or girl"},
+    {w:"grandmother", d:"the mother of your mother or father"},
+    {w:"grandfather", d:"the father of your mother or father"},
+    {w:"aunt", d:"the sister of your mother or father"},
+    {w:"uncle", d:"the brother of your mother or father"},
+    {w:"cousin", d:"the child of your aunt or uncle"},
+    {w:"family", d:"a group of people related to each other"},
+    {w:"friend", d:"a person you like and enjoy being with"},
+    {w:"neighbor", d:"a person who lives near you"},
+    {w:"twin", d:"one of two children born at the same time"},
+    {w:"red", d:"the color of fire and ripe tomatoes"},
+    {w:"yellow", d:"the color of the sun and bananas"},
+    {w:"green", d:"the color of grass and leaves"},
+    {w:"blue", d:"the color of the clear sky and the sea"},
+    {w:"purple", d:"a color made by mixing red and blue"},
+    {w:"pink", d:"a pale red color"},
+    {w:"brown", d:"the color of wood and soil"},
+    {w:"black", d:"the darkest color, like the night sky"},
+    {w:"white", d:"the color of snow and milk"},
+    {w:"gray", d:"a color between black and white"},
+    {w:"gold", d:"a shiny yellow color like the metal"},
+    {w:"silver", d:"a shiny gray color like the metal"},
+    {w:"circle", d:"a round shape with no corners"},
+    {w:"triangle", d:"a shape with three sides"},
+    {w:"rectangle", d:"a shape with four sides and four square corners"},
+    {w:"oval", d:"a shape like a stretched circle"},
+    {w:"diamond", d:"a shape like a tilted square"},
+    {w:"cube", d:"a solid shape with six square sides"},
+    {w:"sphere", d:"a perfectly round solid shape like a ball"},
+    {w:"joy", d:"a feeling of great happiness"},
+    {w:"fear", d:"the feeling you get when something is scary"},
+    {w:"anger", d:"a strong feeling of being upset"},
+    {w:"love", d:"a deep, warm feeling of caring"},
+    {w:"hope", d:"the wish that good things will happen"},
+    {w:"worry", d:"to feel uneasy about something"},
+    {w:"excitement", d:"a happy, eager feeling"},
+    {w:"surprise", d:"the feeling when something unexpected happens"},
+    {w:"pride", d:"a good feeling about something you did"},
+    {w:"shame", d:"a bad feeling when you have done wrong"},
+    {w:"loneliness", d:"the sad feeling of being alone"},
+    {w:"courage", d:"the strength to face something scary"},
+    {w:"patience", d:"the calm ability to wait without getting upset"},
+    {w:"kindness", d:"being friendly, caring, and helpful"},
+    {w:"honesty", d:"the quality of telling the truth"},
+    {w:"boredom", d:"the dull feeling of having nothing to do"},
+    {w:"relief", d:"the good feeling when a worry goes away"},
+    {w:"jealousy", d:"wanting what someone else has"},
+    {w:"gratitude", d:"the feeling of being thankful"},
+    {w:"sadness", d:"the feeling of being unhappy"},
+    {w:"fire", d:"the hot, bright flames that burn"},
+    {w:"flame", d:"the glowing part of a fire"},
+    {w:"smoke", d:"the cloud that rises from something burning"},
+    {w:"ash", d:"the gray powder left after something burns"},
+    {w:"ice", d:"frozen water"},
+    {w:"steam", d:"the hot mist that rises from boiling water"},
+    {w:"mud", d:"wet, soft earth"},
+    {w:"dust", d:"tiny bits of dry dirt"},
+    {w:"sand", d:"the tiny grains found on beaches"},
+    {w:"rock", d:"a hard, solid piece of stone"},
+    {w:"stone", d:"a small piece of rock"},
+    {w:"pebble", d:"a small, smooth stone"},
+    {w:"gem", d:"a precious, shiny stone"},
+    {w:"crystal", d:"a clear, shiny mineral with flat sides"},
+    {w:"metal", d:"a hard, shiny material like iron or gold"},
+    {w:"wood", d:"the hard material that trees are made of"},
+    {w:"glass", d:"a clear, hard material you can see through"},
+    {w:"plastic", d:"a light material made by people"},
+    {w:"rubber", d:"a stretchy, bouncy material"},
+    {w:"cloth", d:"material made of woven threads"},
+    {w:"clay", d:"soft earth used to make pots and shapes"},
+    {w:"ink", d:"colored liquid used for writing or printing"},
+    {w:"soap", d:"something used with water to clean"},
+    {w:"oil", d:"a slippery liquid that does not mix with water"},
+    {w:"key", d:"a small metal tool that opens a lock"},
+    {w:"lock", d:"a device that keeps a door or box shut"},
+    {w:"rope", d:"a strong, thick cord"},
+    {w:"string", d:"a thin cord used for tying"},
+    {w:"chain", d:"a row of metal rings linked together"},
+    {w:"hook", d:"a curved tool for hanging or catching"},
+    {w:"nail", d:"a thin metal spike hammered into wood"},
+    {w:"hammer", d:"a tool used to hit nails"},
+    {w:"saw", d:"a tool with sharp teeth for cutting wood"},
+    {w:"ladder", d:"a set of steps for climbing up"},
+    {w:"basket", d:"a container made of woven material"},
+    {w:"bottle", d:"a container for liquids with a narrow neck"},
+    {w:"cup", d:"a small container for drinking"},
+    {w:"plate", d:"a flat dish for food"},
+    {w:"bowl", d:"a round, deep dish for food"},
+    {w:"spoon", d:"a tool with a small bowl for eating"},
+    {w:"fork", d:"a tool with points for picking up food"},
+    {w:"knife", d:"a tool with a sharp blade for cutting"},
+    {w:"napkin", d:"a cloth or paper for wiping your mouth"},
+    {w:"towel", d:"a cloth used for drying things"},
+    {w:"brush", d:"a tool with bristles for cleaning or painting"},
+    {w:"comb", d:"a tool with teeth for tidying hair"},
+    {w:"broom", d:"a brush with a long handle for sweeping"},
+    {w:"bucket", d:"a container with a handle for carrying water"},
+    {w:"umbrella", d:"a cover that keeps off the rain"},
+    {w:"candle", d:"a stick of wax with a wick that gives light"},
+    {w:"match", d:"a small stick that makes fire when struck"},
+    {w:"gather", d:"to bring or come together in one place"},
+    {w:"arrive", d:"to reach a place"},
+    {w:"depart", d:"to leave a place"},
+    {w:"enter", d:"to go into a place"},
+    {w:"exit", d:"to go out of a place"},
+    {w:"return", d:"to come back"},
+    {w:"follow", d:"to go behind and after someone"},
+    {w:"lead", d:"to go in front and show the way"},
+    {w:"explore", d:"to look around a new place"},
+    {w:"discover", d:"to find something for the first time"},
+    {w:"search", d:"to look carefully for something"},
+    {w:"wander", d:"to walk around with no clear goal"},
+    {w:"travel", d:"to go from one place to another"},
+    {w:"visit", d:"to go to see a person or place"},
+    {w:"escape", d:"to get away from somewhere"},
+    {w:"rescue", d:"to save someone from danger"},
+    {w:"protect", d:"to keep someone or something safe"},
+    {w:"defend", d:"to guard against attack"},
+    {w:"attack", d:"to try to hurt or take something"},
+    {w:"appear", d:"to come into view"},
+    {w:"disappear", d:"to go out of sight"},
+    {w:"vanish", d:"to disappear suddenly"},
+    {w:"shine", d:"to give off bright light"},
+    {w:"glow", d:"to give off a soft, steady light"},
+    {w:"sparkle", d:"to shine with tiny flashes of light"},
+    {w:"flicker", d:"to shine in an unsteady way"},
+    {w:"fade", d:"to slowly become weaker or dimmer"},
+    {w:"melt", d:"to turn from solid to liquid by heat"},
+    {w:"freeze", d:"to turn into ice from cold"},
+    {w:"burn", d:"to be on fire or harmed by heat"},
+    {w:"heat", d:"to make something warm or hot"},
+    {w:"grow", d:"to get bigger over time"},
+    {w:"shrink", d:"to get smaller"},
+    {w:"expand", d:"to get larger or wider"},
+    {w:"float", d:"to rest on top of water or air"},
+    {w:"sink", d:"to go down below the surface"},
+    {w:"flow", d:"to move smoothly like water"},
+    {w:"drip", d:"to fall in small drops"},
+    {w:"splash", d:"to throw liquid around noisily"},
+    {w:"sprinkle", d:"to scatter small drops or bits"},
+    {w:"soak", d:"to make something very wet"},
+    {w:"sweep", d:"to clean a floor with a broom"},
+    {w:"wipe", d:"to clean a surface by rubbing"},
+    {w:"scrub", d:"to rub hard to clean something"},
+    {w:"wash", d:"to clean with water"},
+    {w:"polish", d:"to rub something to make it shine"},
+    {w:"mend", d:"to repair something that is torn or broken"},
+    {w:"sew", d:"to join cloth with a needle and thread"},
+    {w:"knit", d:"to make cloth by looping yarn"},
+    {w:"plant", d:"to put a seed in the ground to grow"},
+    {w:"dig", d:"to make a hole in the ground"},
+    {w:"harvest", d:"to gather crops that are ready"},
+    {w:"feed", d:"to give food to a person or animal"},
+    {w:"cook", d:"to prepare food using heat"},
+    {w:"serve", d:"to give food or help to someone"},
+    {w:"tidy", d:"to put things in order"},
+    {w:"arrange", d:"to put things in a neat order"},
+    {w:"collect", d:"to gather things together"},
+    {w:"sort", d:"to put things into groups"},
+    {w:"choose", d:"to pick one out of many"},
+    {w:"decide", d:"to make up your mind"},
+    {w:"plan", d:"to think out how to do something"},
+    {w:"try", d:"to make an effort to do something"},
+    {w:"practice", d:"to do something again to get better"},
+    {w:"finish", d:"to bring something to an end"},
+    {w:"start", d:"to begin something"},
+    {w:"continue", d:"to keep doing something"},
+    {w:"stop", d:"to bring to an end; to halt"},
+    {w:"wait", d:"to stay until something happens"},
+    {w:"rest", d:"to stop and relax"},
+    {w:"relax", d:"to calm down and take it easy"},
+    {w:"sleep", d:"to close your eyes and rest your whole body"},
+    {w:"wake", d:"to stop sleeping"},
+    {w:"rise", d:"to get up or go higher"},
+    {w:"lower", d:"to bring something down"},
+    {w:"raise", d:"to lift something up"},
+    {w:"press", d:"to push firmly on something"},
+    {w:"squeeze", d:"to press something tightly"},
+    {w:"twist", d:"to turn something around"},
+    {w:"turn", d:"to change direction"},
+    {w:"flip", d:"to turn something over"},
+    {w:"toss", d:"to throw something lightly"},
+    {w:"drag", d:"to pull something heavy along"},
+    {w:"deliver", d:"to bring something to a place"},
+    {w:"send", d:"to make something go to a place"},
+    {w:"receive", d:"to get something that is given"},
+    {w:"offer", d:"to hold something out for someone to take"},
+    {w:"accept", d:"to take what is offered"},
+    {w:"refuse", d:"to say no to something"},
+    {w:"agree", d:"to think the same as someone"},
+    {w:"argue", d:"to disagree using words"},
+    {w:"promise", d:"to say you will surely do something"},
+    {w:"warn", d:"to tell of a possible danger"},
+    {w:"explain", d:"to make something clear"},
+    {w:"describe", d:"to tell what something is like"},
+    {w:"ask", d:"to put a question to someone"},
+    {w:"reply", d:"to give an answer"},
+    {w:"mumble", d:"to speak in a low, unclear way"},
+    {w:"greet", d:"to welcome someone with words"},
+    {w:"thank", d:"to say you are grateful"},
+    {w:"apologize", d:"to say you are sorry"},
+    {w:"invite", d:"to ask someone to come"},
+    {w:"miniature", d:"very small, like a tiny copy"},
+    {w:"enormous", d:"much bigger than usual"},
+    {w:"massive", d:"very large and heavy"},
+    {w:"medium", d:"in the middle, not big or small"},
+    {w:"spacious", d:"having lots of room"},
+    {w:"cramped", d:"having too little room"},
+    {w:"harsh", d:"rough, hard, or unkind"},
+    {w:"peaceful", d:"calm and quiet"},
+    {w:"noisy", d:"full of loud sounds"},
+    {w:"silent", d:"completely quiet"},
+    {w:"cheerful", d:"happy and full of good spirits"},
+    {w:"miserable", d:"very unhappy"},
+    {w:"joyful", d:"full of joy"},
+    {w:"grumpy", d:"in a bad mood"},
+    {w:"friendly", d:"kind and easy to get along with"},
+    {w:"unfriendly", d:"not warm or welcoming"},
+    {w:"cruel", d:"wanting to cause pain"},
+    {w:"cowardly", d:"too afraid to do something"},
+    {w:"truthful", d:"telling what is true"},
+    {w:"fair", d:"treating everyone the same way"},
+    {w:"selfish", d:"caring only about yourself"},
+    {w:"giving", d:"happy to help and share"},
+    {w:"patient", d:"able to wait calmly"},
+    {w:"restless", d:"unable to keep still"},
+    {w:"playful", d:"full of fun and games"},
+    {w:"serious", d:"not joking; thoughtful"},
+    {w:"clumsy", d:"likely to drop or bump things"},
+    {w:"graceful", d:"moving in a smooth, pretty way"},
+    {w:"sloppy", d:"careless and messy"},
+    {w:"filthy", d:"extremely dirty"},
+    {w:"sparkling", d:"shining with light"},
+    {w:"dim", d:"not bright; faint"},
+    {w:"gleaming", d:"shining brightly"},
+    {w:"delicious", d:"tasting very good"},
+    {w:"tasty", d:"having a good flavor"},
+    {w:"yummy", d:"very pleasant to eat"},
+    {w:"disgusting", d:"very unpleasant"},
+    {w:"stale", d:"no longer fresh"},
+    {w:"rotten", d:"gone bad and spoiled"},
+    {w:"raw", d:"not cooked"},
+    {w:"cooked", d:"prepared with heat"},
+    {w:"frozen", d:"turned hard by cold"},
+    {w:"boiling", d:"very hot and bubbling"},
+    {w:"freezing", d:"extremely cold"},
+    {w:"comfortable", d:"giving a relaxed, easy feeling"},
+    {w:"uncomfortable", d:"not pleasant to use or feel"},
+    {w:"firm", d:"solid and not easily moved"},
+    {w:"flexible", d:"able to bend without breaking"},
+    {w:"stiff", d:"hard to bend"},
+    {w:"elastic", d:"able to stretch and snap back"},
+    {w:"flimsy", d:"weak and easily broken"},
+    {w:"wobbly", d:"shaky and not steady"},
+    {w:"steady", d:"firm and not shaking"},
+    {w:"balanced", d:"steady and even"},
+    {w:"crooked", d:"not straight; bent"},
+    {w:"even", d:"level and the same all over"},
+    {w:"uneven", d:"not level or equal"},
+    {w:"twisted", d:"bent or turned out of shape"},
+    {w:"tangled", d:"twisted together in a mess"},
+    {w:"loose", d:"not tight or firmly held"},
+    {w:"tight", d:"firmly held; hard to move"},
+    {w:"crowded", d:"full of people or things"},
+    {w:"bare", d:"with nothing on it"},
+    {w:"fancy", d:"decorated and not plain"},
+    {w:"beautiful", d:"very pleasing to look at"},
+    {w:"ugly", d:"unpleasant to look at"},
+    {w:"lovely", d:"very nice and pleasing"},
+    {w:"gorgeous", d:"extremely beautiful"},
+    {w:"ordinary", d:"usual and not special"},
+    {w:"special", d:"better or different from the usual"},
+    {w:"unusual", d:"not common; rare"},
+    {w:"common", d:"seen or found often"},
+    {w:"rare", d:"not found very often"},
+    {w:"strange", d:"odd and hard to understand"},
+    {w:"familiar", d:"known well; often seen"},
+    {w:"mysterious", d:"hard to explain or understand"},
+    {w:"magical", d:"seeming to have special powers"},
+    {w:"real", d:"truly existing"},
+    {w:"fake", d:"not real; made to look real"},
+    {w:"true", d:"matching the facts"},
+    {w:"false", d:"not true"},
+    {w:"correct", d:"right; with no mistakes"},
+    {w:"wrong", d:"not right; with a mistake"},
+    {w:"possible", d:"able to happen"},
+    {w:"impossible", d:"not able to happen"},
+    {w:"important", d:"mattering a great deal"},
+    {w:"useful", d:"helpful for a purpose"},
+    {w:"useless", d:"not helpful at all"},
+    {w:"valuable", d:"worth a lot"},
+    {w:"precious", d:"very valuable and loved"},
+    {w:"breakfast", d:"the first meal of the day"},
+    {w:"lunch", d:"the meal eaten in the middle of the day"},
+    {w:"dinner", d:"the main meal eaten in the evening"},
+    {w:"snack", d:"a small amount of food between meals"},
+    {w:"meal", d:"food eaten at one time"},
+    {w:"recipe", d:"instructions for making a dish"},
+    {w:"flour", d:"a powder made from grain used in baking"},
+    {w:"dough", d:"a soft mix of flour and water for baking"},
+    {w:"crust", d:"the hard outer part of bread or pie"},
+    {w:"slice", d:"a thin, flat piece cut from something"},
+    {w:"crumb", d:"a tiny piece of bread or cake"},
+    {w:"feather", d:"one of the light parts that cover a bird"},
+    {w:"fur", d:"the soft hair that covers many animals"},
+    {w:"scale", d:"one of the small plates covering a fish or snake"},
+    {w:"shell", d:"the hard outer cover of an egg, nut, or sea animal"},
+    {w:"claw", d:"a sharp, curved nail on an animal's foot"},
+    {w:"paw", d:"the foot of an animal with claws"},
+    {w:"hoof", d:"the hard foot of a horse or cow"},
+    {w:"tail", d:"the part that sticks out at the back of an animal"},
+    {w:"wing", d:"the body part a bird or insect uses to fly"},
+    {w:"beak", d:"the hard mouth of a bird"},
+    {w:"fin", d:"the flat part a fish uses to swim"},
+    {w:"whisker", d:"a long stiff hair on an animal's face"},
+    {w:"nest", d:"a home a bird builds for its eggs"},
+    {w:"den", d:"the home of a wild animal"},
+    {w:"burrow", d:"a hole an animal digs to live in"},
+    {w:"hive", d:"the home where bees live"},
+    {w:"web", d:"the net a spider spins to catch food"},
+    {w:"cocoon", d:"the case a caterpillar makes before changing"},
+    {w:"puddle", d:"a small pool of water on the ground"},
+    {w:"treasure", d:"valuable things that are hidden or saved"},
+    {w:"map", d:"a drawing that shows where places are"},
+    {w:"compass", d:"a tool that shows which way is north"},
+    {w:"telescope", d:"a tool for seeing things far away"},
+    {w:"microscope", d:"a tool for seeing very tiny things"},
+    {w:"magnet", d:"metal that pulls iron toward it"},
+    {w:"battery", d:"a small box that stores electric power"},
+    {w:"robot", d:"a machine that can do tasks on its own"},
+    {w:"gear", d:"a wheel with teeth that turns other wheels"}
+  ],
+  middle: [
+    {w:"profound", d:"very deep in meaning or feeling"},
+    {w:"trivial", d:"small and not important"},
+    {w:"gracious", d:"polite, kind, and pleasant to others"},
+    {w:"feeble", d:"weak and lacking strength"},
+    {w:"adequate", d:"good enough for the need"},
+    {w:"hostile", d:"unfriendly and ready to fight"},
+    {w:"versatile", d:"able to do many different things well"},
+    {w:"somber", d:"serious, dark, and gloomy in mood"},
+    {w:"prudent", d:"wise and careful about decisions"},
+    {w:"frantic", d:"wild with worry, hurry, or fear"},
+    {w:"transparent", d:"clear enough to see through"},
+    {w:"obstinate", d:"stubborn; refusing to change your mind"},
+    {w:"radiant", d:"glowing brightly with light or joy"},
+    {w:"scarce", d:"hard to find; in short supply"},
+    {w:"compassion", d:"deep care about others' suffering"},
+    {w:"erratic", d:"changing in a way that is hard to predict"},
+    {w:"humble", d:"modest; not thinking too highly of yourself"},
+    {w:"vigorous", d:"strong, healthy, and full of energy"},
+    {w:"naive", d:"lacking experience; trusting too easily"},
+    {w:"deliberate", d:"done slowly and on purpose"},
+    {w:"diligent", d:"working hard and carefully"},
+    {w:"reluctant", d:"unwilling; hesitant to do something"},
+    {w:"abundant", d:"present in large amounts; plentiful"},
+    {w:"candid", d:"honest and direct in what you say"},
+    {w:"brittle", d:"hard but easily snapped or broken"},
+    {w:"mediocre", d:"only average; not very good"},
+    {w:"elaborate", d:"detailed and complicated"},
+    {w:"serene", d:"calm, peaceful, and untroubled"},
+    {w:"arrogant", d:"having too high an opinion of yourself"},
+    {w:"meticulous", d:"very careful about small details"},
+    {w:"indifferent", d:"having no interest or concern"},
+    {w:"resilient", d:"able to recover quickly from trouble"},
+    {w:"ambiguous", d:"unclear; having more than one meaning"},
+    {w:"benevolent", d:"kind and wanting to help others"},
+    {w:"conspicuous", d:"easy to notice; standing out"},
+    {w:"frugal", d:"careful not to waste money or resources"},
+    {w:"inevitable", d:"certain to happen; unavoidable"},
+    {w:"lethargic", d:"sluggish; lacking energy"},
+    {w:"optimistic", d:"expecting good things to happen"},
+    {w:"peculiar", d:"strange or unusual"},
+    {w:"relentless", d:"never stopping; harsh and steady"},
+    {w:"skeptical", d:"doubting; not easily convinced"},
+    {w:"tedious", d:"long, slow, and boring"},
+    {w:"vivid", d:"bright, clear, and full of life"},
+    {w:"wary", d:"cautious; on guard against danger"},
+    {w:"zealous", d:"full of eager energy for a cause"},
+    {w:"adept", d:"highly skilled at something"},
+    {w:"courteous", d:"polite and respectful"},
+    {w:"defiant", d:"boldly refusing to obey"},
+    {w:"eloquent", d:"speaking clearly and persuasively"},
+    {w:"fickle", d:"changing your mind often"},
+    {w:"gradual", d:"happening slowly, little by little"},
+    {w:"intricate", d:"very detailed and complex"},
+    {w:"audacious", d:"bold and daring"},
+    {w:"amiable", d:"friendly and pleasant"},
+    {w:"boisterous", d:"noisy, energetic, and rowdy"},
+    {w:"cordial", d:"warm and friendly"},
+    {w:"sincere", d:"honest and truly meant"},
+    {w:"genuine", d:"real and true, not fake"},
+    {w:"gregarious", d:"enjoying the company of others"},
+    {w:"modest", d:"not boastful; humble"},
+    {w:"considerate", d:"thoughtful of others' feelings"},
+    {w:"compassionate", d:"feeling and showing deep care"},
+    {w:"selfless", d:"caring more for others than yourself"},
+    {w:"generous", d:"willing to give and share freely"},
+    {w:"tolerant", d:"willing to accept different views"},
+    {w:"patient", d:"able to wait calmly without complaint"},
+    {w:"impatient", d:"not willing to wait"},
+    {w:"irritable", d:"easily annoyed"},
+    {w:"malicious", d:"wanting to cause harm"},
+    {w:"spiteful", d:"wanting to hurt or upset others"},
+    {w:"ruthless", d:"showing no mercy or pity"},
+    {w:"callous", d:"uncaring about others' feelings"},
+    {w:"aloof", d:"distant and unfriendly"},
+    {w:"reserved", d:"quiet and slow to share feelings"},
+    {w:"introverted", d:"happiest with quiet, alone, or small groups"},
+    {w:"extroverted", d:"outgoing and energized by people"},
+    {w:"timid", d:"easily frightened; lacking courage"},
+    {w:"courageous", d:"brave in the face of danger"},
+    {w:"valiant", d:"showing great bravery"},
+    {w:"cowardly", d:"lacking courage"},
+    {w:"assertive", d:"confident and direct in stating needs"},
+    {w:"domineering", d:"trying to control others"},
+    {w:"submissive", d:"too willing to obey others"},
+    {w:"rebellious", d:"resisting authority or control"},
+    {w:"conformist", d:"going along with what others do"},
+    {w:"independent", d:"able to act on your own"},
+    {w:"dependent", d:"relying on someone or something else"},
+    {w:"ambitious", d:"having a strong desire to succeed"},
+    {w:"complacent", d:"too satisfied to try to improve"},
+    {w:"industrious", d:"hardworking and busy"},
+    {w:"idle", d:"not working; doing nothing"},
+    {w:"sluggish", d:"slow-moving and lacking energy"},
+    {w:"energetic", d:"full of energy and activity"},
+    {w:"methodical", d:"done in an orderly, careful way"},
+    {w:"haphazard", d:"done without order or plan"},
+    {w:"impulsive", d:"acting quickly without thinking"},
+    {w:"cautious", d:"careful to avoid risk"},
+    {w:"reckless", d:"careless about danger"},
+    {w:"elated", d:"extremely happy and joyful"},
+    {w:"jubilant", d:"filled with great joy and triumph"},
+    {w:"ecstatic", d:"overwhelmingly happy"},
+    {w:"content", d:"peacefully satisfied"},
+    {w:"gleeful", d:"full of lively delight"},
+    {w:"melancholy", d:"a thoughtful, gentle sadness"},
+    {w:"despondent", d:"low in spirits; hopeless"},
+    {w:"forlorn", d:"sad and lonely"},
+    {w:"dejected", d:"sad and discouraged"},
+    {w:"distraught", d:"deeply upset and worried"},
+    {w:"anxious", d:"nervous and uneasy about something"},
+    {w:"apprehensive", d:"worried that something bad may happen"},
+    {w:"terrified", d:"extremely frightened"},
+    {w:"petrified", d:"so scared you can't move"},
+    {w:"furious", d:"extremely angry"},
+    {w:"indignant", d:"angry at something unfair"},
+    {w:"irate", d:"very angry"},
+    {w:"resentful", d:"feeling bitter about being treated unfairly"},
+    {w:"envious", d:"wanting what someone else has"},
+    {w:"remorseful", d:"deeply sorry for a wrong"},
+    {w:"sympathetic", d:"sharing and caring about another's feelings"},
+    {w:"empathetic", d:"able to feel what another person feels"},
+    {w:"nostalgic", d:"longing fondly for the past"},
+    {w:"hopeful", d:"feeling that good things will come"},
+    {w:"despair", d:"the complete loss of hope"},
+    {w:"bliss", d:"perfect, complete happiness"},
+    {w:"sorrow", d:"deep sadness or grief"},
+    {w:"grief", d:"deep sorrow, especially after a loss"},
+    {w:"anguish", d:"severe pain or suffering of the mind"},
+    {w:"dread", d:"great fear of something to come"},
+    {w:"panic", d:"sudden, overwhelming fear"},
+    {w:"serenity", d:"the state of being calm and peaceful"},
+    {w:"turmoil", d:"a state of great confusion or trouble"},
+    {w:"agitation", d:"a nervous, troubled state"},
+    {w:"composure", d:"calm control over your feelings"},
+    {w:"enthusiasm", d:"eager interest and excitement"},
+    {w:"apathy", d:"a complete lack of interest or feeling"},
+    {w:"curiosity", d:"a strong desire to learn or know"},
+    {w:"wonder", d:"a feeling of surprise and admiration"},
+    {w:"awe", d:"a feeling of deep respect mixed with wonder"},
+    {w:"contempt", d:"a feeling that something is worthless"},
+    {w:"disdain", d:"the feeling that something is beneath you"},
+    {w:"admiration", d:"respect and warm approval"},
+    {w:"affection", d:"a gentle feeling of fondness"},
+    {w:"yearning", d:"a strong, deep longing"},
+    {w:"intuition", d:"knowing something without clear reasons"},
+    {w:"insight", d:"a clear, deep understanding of something"},
+    {w:"clarity", d:"the quality of being clear and easy to grasp"},
+    {w:"confusion", d:"a state of not understanding"},
+    {w:"bewilderment", d:"the state of being deeply puzzled"},
+    {w:"realization", d:"the moment of finally understanding"},
+    {w:"logic", d:"clear, sensible reasoning"},
+    {w:"reasoning", d:"the process of thinking things through"},
+    {w:"wisdom", d:"good judgment gained from experience"},
+    {w:"knowledge", d:"the facts and skills a person knows"},
+    {w:"ignorance", d:"a lack of knowledge"},
+    {w:"intelligence", d:"the ability to learn and understand"},
+    {w:"genius", d:"extremely great mental ability"},
+    {w:"creativity", d:"the ability to make new ideas or things"},
+    {w:"imagination", d:"the power to form new ideas in the mind"},
+    {w:"memory", d:"the ability to remember things"},
+    {w:"perception", d:"the way you notice and understand things"},
+    {w:"judgment", d:"the ability to make good decisions"},
+    {w:"opinion", d:"a personal belief or view"},
+    {w:"belief", d:"something accepted as true"},
+    {w:"doubt", d:"a feeling of being unsure"},
+    {w:"certainty", d:"the state of being completely sure"},
+    {w:"assumption", d:"something taken to be true without proof"},
+    {w:"conclusion", d:"a decision reached after thinking"},
+    {w:"argument", d:"reasons given to support a view"},
+    {w:"evidence", d:"facts that help prove something"},
+    {w:"proof", d:"something that shows a thing is true"},
+    {w:"fact", d:"something that is known to be true"},
+    {w:"theory", d:"an idea that explains how something works"},
+    {w:"concept", d:"a general idea about something"},
+    {w:"principle", d:"a basic rule or truth"},
+    {w:"notion", d:"a vague idea or belief"},
+    {w:"perspective", d:"a particular way of seeing things"},
+    {w:"viewpoint", d:"the position from which someone sees an issue"},
+    {w:"bias", d:"an unfair leaning toward one side"},
+    {w:"prejudice", d:"an unfair opinion formed without knowing the facts"},
+    {w:"analysis", d:"a careful study of the parts of something"},
+    {w:"comparison", d:"looking at how things are alike or different"},
+    {w:"contrast", d:"a clear difference between things"},
+    {w:"contradiction", d:"a statement that goes against another"},
+    {w:"paradox", d:"a statement that seems to contradict itself"},
+    {w:"dilemma", d:"a hard choice between two options"},
+    {w:"consequence", d:"a result of an action"},
+    {w:"implication", d:"something suggested but not stated"},
+    {w:"inference", d:"a conclusion drawn from clues"},
+    {w:"hypothesis", d:"a careful guess that can be tested"},
+    {w:"observation", d:"something noticed by watching closely"},
+    {w:"acquire", d:"to get or gain something"},
+    {w:"abandon", d:"to leave behind completely"},
+    {w:"accumulate", d:"to gather or build up over time"},
+    {w:"accomplish", d:"to succeed in doing something"},
+    {w:"adapt", d:"to change to fit new conditions"},
+    {w:"admire", d:"to regard with respect and pleasure"},
+    {w:"advocate", d:"to publicly support an idea or cause"},
+    {w:"alleviate", d:"to make pain or trouble less severe"},
+    {w:"amend", d:"to change in order to improve"},
+    {w:"anticipate", d:"to expect or prepare for in advance"},
+    {w:"apprehend", d:"to catch, or to understand"},
+    {w:"ascend", d:"to move upward"},
+    {w:"aspire", d:"to aim for something great"},
+    {w:"assemble", d:"to put parts together; to gather"},
+    {w:"assert", d:"to state firmly"},
+    {w:"assess", d:"to judge the value or quality of something"},
+    {w:"assist", d:"to help"},
+    {w:"assume", d:"to suppose without proof"},
+    {w:"astonish", d:"to surprise greatly"},
+    {w:"attain", d:"to reach or achieve a goal"},
+    {w:"augment", d:"to make larger by adding to it"},
+    {w:"authorize", d:"to give official permission"},
+    {w:"avert", d:"to turn away or prevent"},
+    {w:"banish", d:"to send away as punishment"},
+    {w:"bestow", d:"to give as a gift or honor"},
+    {w:"bewilder", d:"to confuse deeply"},
+    {w:"bolster", d:"to support or strengthen"},
+    {w:"captivate", d:"to attract and hold attention"},
+    {w:"cease", d:"to stop"},
+    {w:"challenge", d:"to call to a contest or to question"},
+    {w:"cherish", d:"to hold dear and care for"},
+    {w:"clarify", d:"to make clear"},
+    {w:"classify", d:"to arrange into groups"},
+    {w:"coincide", d:"to happen at the same time"},
+    {w:"collaborate", d:"to work together"},
+    {w:"commence", d:"to begin"},
+    {w:"compel", d:"to force or strongly urge"},
+    {w:"compile", d:"to gather and put together"},
+    {w:"comprehend", d:"to understand fully"},
+    {w:"compromise", d:"to settle by each side giving up something"},
+    {w:"conceal", d:"to hide"},
+    {w:"concede", d:"to admit something is true or right"},
+    {w:"condemn", d:"to express strong disapproval of"},
+    {w:"confront", d:"to face directly, often boldly"},
+    {w:"conquer", d:"to defeat and take control of"},
+    {w:"consent", d:"to agree or give permission"},
+    {w:"conserve", d:"to protect from loss or waste"},
+    {w:"console", d:"to comfort someone who is sad"},
+    {w:"constrain", d:"to hold back or limit"},
+    {w:"construct", d:"to build"},
+    {w:"consult", d:"to ask for advice or information"},
+    {w:"consume", d:"to use up or eat"},
+    {w:"contemplate", d:"to think about deeply"},
+    {w:"convey", d:"to carry or communicate"},
+    {w:"convince", d:"to make someone believe something"},
+    {w:"cooperate", d:"to work together willingly"},
+    {w:"counter", d:"to act against; to oppose"},
+    {w:"crave", d:"to want very strongly"},
+    {w:"deceive", d:"to trick or mislead"},
+    {w:"decline", d:"to refuse politely, or to go down"},
+    {w:"dedicate", d:"to give time fully to a purpose"},
+    {w:"defer", d:"to put off until later"},
+    {w:"defy", d:"to boldly resist"},
+    {w:"demolish", d:"to tear down completely"},
+    {w:"denounce", d:"to publicly condemn"},
+    {w:"depict", d:"to show or describe in words or pictures"},
+    {w:"deprive", d:"to keep someone from having something"},
+    {w:"derive", d:"to get something from a source"},
+    {w:"descend", d:"to move downward"},
+    {w:"designate", d:"to officially choose or name"},
+    {w:"deter", d:"to discourage someone from acting"},
+    {w:"devise", d:"to plan or invent"},
+    {w:"diminish", d:"to make or become smaller"},
+    {w:"disclose", d:"to reveal hidden information"},
+    {w:"discourage", d:"to take away someone's confidence"},
+    {w:"dispel", d:"to drive away a thought or feeling"},
+    {w:"displace", d:"to move out of the usual place"},
+    {w:"dispute", d:"to argue against"},
+    {w:"disrupt", d:"to break up the normal flow of something"},
+    {w:"distinguish", d:"to tell the difference between things"},
+    {w:"distort", d:"to twist out of the true shape or meaning"},
+    {w:"distribute", d:"to give out to many"},
+    {w:"diverge", d:"to split and go in different directions"},
+    {w:"dominate", d:"to control or rule over"},
+    {w:"elevate", d:"to raise to a higher level"},
+    {w:"eliminate", d:"to remove completely"},
+    {w:"emerge", d:"to come out into view"},
+    {w:"emphasize", d:"to give special importance to"},
+    {w:"enchant", d:"to delight greatly"},
+    {w:"endure", d:"to suffer through with patience"},
+    {w:"enforce", d:"to make sure a rule is obeyed"},
+    {w:"enhance", d:"to improve the quality of"},
+    {w:"enlighten", d:"to give knowledge or understanding"},
+    {w:"ensure", d:"to make certain"},
+    {w:"envision", d:"to picture in the mind"},
+    {w:"establish", d:"to set up firmly"},
+    {w:"evaluate", d:"to judge the worth of"},
+    {w:"evoke", d:"to bring a feeling or memory to mind"},
+    {w:"exaggerate", d:"to make something seem larger than it is"},
+    {w:"exceed", d:"to go beyond a limit"},
+    {w:"excel", d:"to do extremely well"},
+    {w:"exclude", d:"to leave out"},
+    {w:"exhaust", d:"to use up completely; to tire out"},
+    {w:"exhibit", d:"to show or display"},
+    {w:"expand", d:"to make larger"},
+    {w:"exploit", d:"to use unfairly for your own gain"},
+    {w:"fabricate", d:"to make up or invent falsely"},
+    {w:"facilitate", d:"to make a process easier"},
+    {w:"falter", d:"to hesitate or lose strength"},
+    {w:"fascinate", d:"to attract and interest greatly"},
+    {w:"flourish", d:"to grow strongly and do well"},
+    {w:"forfeit", d:"to lose something as a penalty"},
+    {w:"formulate", d:"to create or plan carefully"},
+    {w:"foster", d:"to encourage the growth of"},
+    {w:"generate", d:"to produce or create"},
+    {w:"grasp", d:"to seize firmly, or to understand"},
+    {w:"hinder", d:"to slow down or get in the way of"},
+    {w:"identify", d:"to recognize and name"},
+    {w:"ignite", d:"to set on fire or stir up"},
+    {w:"illustrate", d:"to make clear with examples or pictures"},
+    {w:"impair", d:"to weaken or damage"},
+    {w:"implement", d:"to put a plan into action"},
+    {w:"imply", d:"to suggest without saying directly"},
+    {w:"impose", d:"to force something on others"},
+    {w:"improvise", d:"to make do with what is at hand"},
+    {w:"incline", d:"to lean toward a choice or position"},
+    {w:"incorporate", d:"to include as part of a whole"},
+    {w:"indicate", d:"to point out or show"},
+    {w:"induce", d:"to lead someone to do something"},
+    {w:"infer", d:"to figure out from clues"},
+    {w:"influence", d:"to affect or shape something"},
+    {w:"inhabit", d:"to live in a place"},
+    {w:"inhibit", d:"to hold back or prevent"},
+    {w:"initiate", d:"to begin or start"},
+    {w:"innovate", d:"to introduce new ideas or methods"},
+    {w:"inquire", d:"to ask for information"},
+    {w:"inspire", d:"to fill with the urge to do something"},
+    {w:"integrate", d:"to combine into one whole"},
+    {w:"interpret", d:"to explain the meaning of"},
+    {w:"intervene", d:"to step in to change an outcome"},
+    {w:"intimidate", d:"to frighten in order to control"},
+    {w:"investigate", d:"to examine carefully to find facts"},
+    {w:"isolate", d:"to set apart from others"},
+    {w:"justify", d:"to show that something is fair or right"},
+    {w:"linger", d:"to stay longer than expected"},
+    {w:"manipulate", d:"to control in a clever or unfair way"},
+    {w:"maintain", d:"to keep in good condition; to insist"},
+    {w:"modify", d:"to change in some way"},
+    {w:"motivate", d:"to give a reason to act"},
+    {w:"negotiate", d:"to discuss in order to reach an agreement"},
+    {w:"nurture", d:"to care for and help grow"},
+    {w:"obscure", d:"to make hard to see or understand"},
+    {w:"obtain", d:"to get or acquire"},
+    {w:"omit", d:"to leave out"},
+    {w:"oppose", d:"to be against"},
+    {w:"overcome", d:"to defeat or get past a difficulty"},
+    {w:"overwhelm", d:"to cover or defeat completely"},
+    {w:"persist", d:"to keep going despite difficulty"},
+    {w:"persuade", d:"to convince someone to do something"},
+    {w:"ponder", d:"to think about carefully"},
+    {w:"portray", d:"to show or describe"},
+    {w:"postpone", d:"to delay until later"},
+    {w:"preserve", d:"to keep safe from harm or loss"},
+    {w:"presume", d:"to suppose something is true"},
+    {w:"prevail", d:"to win out in the end"},
+    {w:"proclaim", d:"to announce publicly"},
+    {w:"prohibit", d:"to forbid by rule"},
+    {w:"prolong", d:"to make something last longer"},
+    {w:"propose", d:"to put forward an idea"},
+    {w:"provoke", d:"to stir up a reaction"},
+    {w:"pursue", d:"to chase or work toward"},
+    {w:"recede", d:"to move back or grow smaller"},
+    {w:"reconcile", d:"to make peace after a disagreement"},
+    {w:"rectify", d:"to put right; to correct"},
+    {w:"refine", d:"to improve by removing flaws"},
+    {w:"refute", d:"to prove an idea wrong"},
+    {w:"reinforce", d:"to make stronger"},
+    {w:"reject", d:"to refuse to accept"},
+    {w:"relinquish", d:"to give up or let go of"},
+    {w:"render", d:"to cause to become; to give"},
+    {w:"replenish", d:"to fill up again"},
+    {w:"reproach", d:"to blame or scold gently"},
+    {w:"resolve", d:"to settle firmly; to decide"},
+    {w:"restore", d:"to bring back to an earlier state"},
+    {w:"restrain", d:"to hold back"},
+    {w:"retain", d:"to keep or hold on to"},
+    {w:"retrieve", d:"to get back or bring back"},
+    {w:"reveal", d:"to make known"},
+    {w:"revise", d:"to change to make better"},
+    {w:"sacrifice", d:"to give up something valued for a reason"},
+    {w:"scrutinize", d:"to examine very closely"},
+    {w:"seize", d:"to grab suddenly"},
+    {w:"soothe", d:"to calm or relieve"},
+    {w:"speculate", d:"to guess based on little evidence"},
+    {w:"stimulate", d:"to encourage activity or interest"},
+    {w:"strive", d:"to try very hard"},
+    {w:"submit", d:"to give in, or to hand in"},
+    {w:"summon", d:"to call to come"},
+    {w:"surpass", d:"to do better than"},
+    {w:"surrender", d:"to give up to an enemy"},
+    {w:"sustain", d:"to keep going over time"},
+    {w:"terminate", d:"to bring to an end"},
+    {w:"thrive", d:"to grow and do very well"},
+    {w:"transform", d:"to change completely"},
+    {w:"undermine", d:"to weaken slowly and secretly"},
+    {w:"unify", d:"to bring together as one"},
+    {w:"utilize", d:"to put to use"},
+    {w:"validate", d:"to confirm as true or correct"},
+    {w:"vanish", d:"to disappear suddenly"},
+    {w:"verify", d:"to check that something is true"},
+    {w:"withstand", d:"to resist successfully"},
+    {w:"yield", d:"to give way, or to produce"},
+    {w:"abrupt", d:"sudden and unexpected"},
+    {w:"absurd", d:"completely unreasonable or silly"},
+    {w:"acute", d:"sharp and intense"},
+    {w:"adverse", d:"harmful or unfavorable"},
+    {w:"aesthetic", d:"relating to beauty"},
+    {w:"agile", d:"able to move quickly and easily"},
+    {w:"amateur", d:"doing something for love, not as a job"},
+    {w:"ample", d:"more than enough"},
+    {w:"analogous", d:"similar in a way that allows comparison"},
+    {w:"anonymous", d:"having an unknown name"},
+    {w:"apparent", d:"clearly seen or understood"},
+    {w:"arbitrary", d:"based on chance rather than reason"},
+    {w:"ardent", d:"full of passion and enthusiasm"},
+    {w:"articulate", d:"able to speak clearly and well"},
+    {w:"authentic", d:"real and genuine"},
+    {w:"barren", d:"empty and unable to produce"},
+    {w:"belligerent", d:"hostile and eager to fight"},
+    {w:"benign", d:"gentle and harmless"},
+    {w:"bizarre", d:"very strange and unusual"},
+    {w:"blatant", d:"done openly without shame"},
+    {w:"bleak", d:"gloomy and without hope"},
+    {w:"brisk", d:"quick and lively"},
+    {w:"buoyant", d:"able to float; cheerful"},
+    {w:"chronic", d:"lasting for a long time"},
+    {w:"clandestine", d:"secret and hidden"},
+    {w:"coarse", d:"rough in texture or manner"},
+    {w:"coherent", d:"clear and logically connected"},
+    {w:"colossal", d:"extremely large"},
+    {w:"competent", d:"having enough skill to do something"},
+    {w:"complex", d:"made of many connected parts"},
+    {w:"concise", d:"saying much in few words"},
+    {w:"concrete", d:"real and specific, not abstract"},
+    {w:"conventional", d:"following accepted customs"},
+    {w:"crucial", d:"extremely important"},
+    {w:"cumbersome", d:"heavy and hard to handle"},
+    {w:"deceptive", d:"misleading; not what it seems"},
+    {w:"deficient", d:"lacking something needed"},
+    {w:"delicate", d:"easily damaged; needing care"},
+    {w:"dense", d:"packed closely together"},
+    {w:"desolate", d:"empty, lonely, and bleak"},
+    {w:"devoid", d:"completely lacking something"},
+    {w:"diverse", d:"made up of many different kinds"},
+    {w:"dormant", d:"inactive but able to wake or grow"},
+    {w:"drastic", d:"extreme and far-reaching"},
+    {w:"dubious", d:"doubtful or questionable"},
+    {w:"dynamic", d:"full of energy and change"},
+    {w:"elusive", d:"hard to catch or describe"},
+    {w:"eminent", d:"famous and respected"},
+    {w:"empirical", d:"based on observation or experiment"},
+    {w:"exquisite", d:"extremely beautiful and finely made"},
+    {w:"extravagant", d:"spending or costing far too much"},
+    {w:"feasible", d:"able to be done"},
+    {w:"fertile", d:"able to produce a lot"},
+    {w:"flagrant", d:"shockingly obvious and bad"},
+    {w:"fluent", d:"able to speak smoothly and easily"},
+    {w:"formidable", d:"impressive and a little frightening"},
+    {w:"frail", d:"weak and delicate"},
+    {w:"futile", d:"pointless; bound to fail"},
+    {w:"gaunt", d:"thin and bony, often from illness"},
+    {w:"hardy", d:"tough and able to survive harsh conditions"},
+    {w:"homogeneous", d:"all of the same kind"},
+    {w:"immense", d:"extremely large"},
+    {w:"imminent", d:"about to happen"},
+    {w:"immune", d:"protected from something"},
+    {w:"impartial", d:"fair and not taking sides"},
+    {w:"imperative", d:"absolutely necessary"},
+    {w:"inadequate", d:"not enough"},
+    {w:"incessant", d:"never stopping"},
+    {w:"incredible", d:"hard to believe; amazing"},
+    {w:"inferior", d:"lower in quality or rank"},
+    {w:"infinite", d:"having no end or limit"},
+    {w:"ingenious", d:"clever and original"},
+    {w:"innate", d:"present from birth; natural"},
+    {w:"innumerable", d:"too many to count"},
+    {w:"insufficient", d:"not enough"},
+    {w:"intrinsic", d:"belonging naturally to something"},
+    {w:"laborious", d:"needing a lot of hard work"},
+    {w:"lavish", d:"rich, plentiful, and generous"},
+    {w:"legitimate", d:"allowed by law or rules; valid"},
+    {w:"lucid", d:"clear and easy to understand"},
+    {w:"luminous", d:"giving off light; glowing"},
+    {w:"magnificent", d:"impressively beautiful or grand"},
+    {w:"meager", d:"small in amount; not enough"},
+    {w:"minute", d:"extremely small"},
+    {w:"monotonous", d:"dull because it never changes"},
+    {w:"mundane", d:"ordinary and dull"},
+    {w:"negligible", d:"too small to matter"},
+    {w:"notable", d:"worth noticing; important"},
+    {w:"notorious", d:"famous for something bad"},
+    {w:"obsolete", d:"out of date; no longer used"},
+    {w:"opaque", d:"not able to be seen through"},
+    {w:"ornate", d:"covered with fancy decoration"},
+    {w:"overt", d:"done openly, not hidden"},
+    {w:"perpetual", d:"never ending"},
+    {w:"pertinent", d:"directly relevant to the matter"},
+    {w:"plausible", d:"seeming reasonable or likely"},
+    {w:"potent", d:"very powerful"},
+    {w:"pragmatic", d:"dealing with things in a practical way"},
+    {w:"precarious", d:"unstable and risky"},
+    {w:"precise", d:"exact and accurate"},
+    {w:"preliminary", d:"coming before the main part"},
+    {w:"prevalent", d:"widespread and common"},
+    {w:"profuse", d:"produced in large amounts"},
+    {w:"prominent", d:"important and easily noticed"},
+    {w:"prosperous", d:"successful and wealthy"},
+    {w:"provisional", d:"temporary; for the time being"},
+    {w:"rampant", d:"spreading without control"},
+    {w:"rational", d:"based on clear, sensible thinking"},
+    {w:"redundant", d:"more than is needed; repeated"},
+    {w:"relevant", d:"connected to the matter at hand"},
+    {w:"remote", d:"far away; distant"},
+    {w:"robust", d:"strong and healthy"},
+    {w:"rudimentary", d:"basic; at an early stage"},
+    {w:"sacred", d:"holy and deserving great respect"},
+    {w:"sentimental", d:"guided by feelings and memories"},
+    {w:"significant", d:"important and meaningful"},
+    {w:"simultaneous", d:"happening at the same time"},
+    {w:"sparse", d:"thinly spread; not dense"},
+    {w:"spontaneous", d:"done on a sudden impulse"},
+    {w:"sporadic", d:"happening now and then, not regularly"},
+    {w:"stagnant", d:"not moving or developing"},
+    {w:"static", d:"not changing or moving"},
+    {w:"strenuous", d:"needing great effort"},
+    {w:"subtle", d:"delicate and not obvious"},
+    {w:"sufficient", d:"enough for the need"},
+    {w:"superficial", d:"on the surface; shallow"},
+    {w:"superfluous", d:"more than is needed"},
+    {w:"supreme", d:"highest in rank or quality"},
+    {w:"susceptible", d:"easily affected or harmed"},
+    {w:"tangible", d:"able to be touched; real"},
+    {w:"temperate", d:"mild and moderate"},
+    {w:"tentative", d:"not certain; done as a trial"},
+    {w:"tranquil", d:"calm and peaceful"},
+    {w:"turbulent", d:"wild and disorderly"},
+    {w:"ubiquitous", d:"seeming to be everywhere"},
+    {w:"unanimous", d:"agreed on by everyone"},
+    {w:"uniform", d:"the same throughout"},
+    {w:"unprecedented", d:"never done or seen before"},
+    {w:"vague", d:"not clear or exact"},
+    {w:"viable", d:"able to work or survive"},
+    {w:"vibrant", d:"full of energy and bright color"},
+    {w:"volatile", d:"likely to change suddenly"},
+    {w:"voluminous", d:"very large in amount or size"},
+    {w:"vulnerable", d:"easily hurt or attacked"},
+    {w:"whimsical", d:"playful and unpredictable"},
+    {w:"abundance", d:"a very large amount"},
+    {w:"adversity", d:"hardship or difficulty"},
+    {w:"ambition", d:"a strong desire to succeed"},
+    {w:"analogy", d:"a comparison between two things"},
+    {w:"anomaly", d:"something that differs from the normal"},
+    {w:"authority", d:"the power to give orders"},
+    {w:"autonomy", d:"the freedom to govern yourself"},
+    {w:"benefit", d:"something helpful or good"},
+    {w:"catastrophe", d:"a sudden, great disaster"},
+    {w:"caution", d:"care taken to avoid danger"},
+    {w:"chaos", d:"complete disorder"},
+    {w:"circumstance", d:"a condition or fact that affects a situation"},
+    {w:"coincidence", d:"two things happening together by chance"},
+    {w:"commitment", d:"a promise to do something"},
+    {w:"conflict", d:"a serious disagreement or struggle"},
+    {w:"consensus", d:"general agreement"},
+    {w:"controversy", d:"a public argument over an issue"},
+    {w:"conviction", d:"a firm belief"},
+    {w:"criteria", d:"the standards used to judge something"},
+    {w:"crisis", d:"a time of great danger or difficulty"},
+    {w:"deficit", d:"a shortage, especially of money"},
+    {w:"discipline", d:"controlled, orderly behavior; training"},
+    {w:"diversity", d:"a variety of different kinds"},
+    {w:"endeavor", d:"a serious effort toward a goal"},
+    {w:"endurance", d:"the ability to keep going through hardship"},
+    {w:"essence", d:"the most basic nature of a thing"},
+    {w:"ethics", d:"rules about what is right and wrong"},
+    {w:"exception", d:"something that does not follow the rule"},
+    {w:"fortune", d:"wealth, or luck"},
+    {w:"foundation", d:"the base on which something is built"},
+    {w:"heritage", d:"traditions passed down through generations"},
+    {w:"hierarchy", d:"a system ranked by level or importance"},
+    {w:"humility", d:"a modest view of your own importance"},
+    {w:"ideology", d:"a set of beliefs that guides a group"},
+    {w:"incentive", d:"something that encourages action"},
+    {w:"initiative", d:"the drive to begin things on your own"},
+    {w:"innovation", d:"a new method or idea"},
+    {w:"integrity", d:"the quality of being honest and fair"},
+    {w:"intellect", d:"the power of the mind to think"},
+    {w:"legacy", d:"something handed down from the past"},
+    {w:"liberty", d:"freedom from control"},
+    {w:"mediocrity", d:"the state of being only average"},
+    {w:"morale", d:"the spirit and confidence of a group"},
+    {w:"motive", d:"a reason for doing something"},
+    {w:"obligation", d:"something you are required to do"},
+    {w:"obstacle", d:"something that blocks progress"},
+    {w:"outcome", d:"the result of an event"},
+    {w:"paradigm", d:"a typical model or pattern"},
+    {w:"phenomenon", d:"a remarkable fact or event"},
+    {w:"potential", d:"the ability to develop in the future"},
+    {w:"predicament", d:"a difficult situation"},
+    {w:"priority", d:"something that matters most"},
+    {w:"privilege", d:"a special right or advantage"},
+    {w:"prospect", d:"a possibility for the future"},
+    {w:"rationale", d:"the reasons behind a decision"},
+    {w:"remedy", d:"a cure or solution"},
+    {w:"resolution", d:"a firm decision; a settling of a problem"},
+    {w:"restraint", d:"self-control; holding back"},
+    {w:"revelation", d:"a surprising thing made known"},
+    {w:"scenario", d:"a possible sequence of events"},
+    {w:"significance", d:"importance or meaning"},
+    {w:"solitude", d:"the state of being alone"},
+    {w:"stamina", d:"lasting physical or mental energy"},
+    {w:"status", d:"a person's rank or position"},
+    {w:"strategy", d:"a careful plan to reach a goal"},
+    {w:"struggle", d:"a hard effort against difficulty"},
+    {w:"tendency", d:"a likeliness to act a certain way"},
+    {w:"tension", d:"mental or emotional strain"},
+    {w:"threshold", d:"the point where something begins"},
+    {w:"tradition", d:"a custom passed down over time"},
+    {w:"triumph", d:"a great victory or success"},
+    {w:"unity", d:"the state of being joined as one"},
+    {w:"vengeance", d:"punishment given in return for a wrong"},
+    {w:"virtue", d:"a good and moral quality"},
+    {w:"welfare", d:"the health and well-being of others"},
+    {w:"abdomen", d:"the part of the body containing the stomach"},
+    {w:"artery", d:"a tube that carries blood from the heart"},
+    {w:"atmosphere", d:"the layer of gases around a planet"},
+    {w:"bacteria", d:"tiny living things, some of which cause illness"},
+    {w:"cell", d:"the smallest living unit of an organism"},
+    {w:"circuit", d:"a path that electricity flows around"},
+    {w:"climate", d:"the usual weather of a region over time"},
+    {w:"compound", d:"a substance made of two or more elements"},
+    {w:"density", d:"how much mass is packed into a space"},
+    {w:"ecosystem", d:"a community of living things and their surroundings"},
+    {w:"electron", d:"a tiny particle with a negative charge"},
+    {w:"element", d:"a basic substance that cannot be broken down"},
+    {w:"energy", d:"the power to do work or cause change"},
+    {w:"environment", d:"the surroundings in which something lives"},
+    {w:"equilibrium", d:"a state of balance"},
+    {w:"erosion", d:"the wearing away of land by wind or water"},
+    {w:"evaporate", d:"to change from liquid into vapor"},
+    {w:"evolution", d:"the slow change of species over time"},
+    {w:"experiment", d:"a test done to learn or prove something"},
+    {w:"force", d:"a push or pull that can change motion"},
+    {w:"friction", d:"the force that resists motion between surfaces"},
+    {w:"fungus", d:"a living thing like a mushroom or mold"},
+    {w:"galaxy", d:"a huge system of stars and planets"},
+    {w:"gravity", d:"the force that pulls objects toward each other"},
+    {w:"habitat", d:"the natural home of a plant or animal"},
+    {w:"hemisphere", d:"one half of the Earth or a sphere"},
+    {w:"hormone", d:"a chemical that controls body activities"},
+    {w:"inertia", d:"the tendency of an object to resist changes in motion"},
+    {w:"ion", d:"an atom with an electric charge"},
+    {w:"kinetic", d:"relating to motion"},
+    {w:"mass", d:"the amount of matter in an object"},
+    {w:"matter", d:"anything that has mass and takes up space"},
+    {w:"membrane", d:"a thin layer that covers or lines something"},
+    {w:"metabolism", d:"the chemical processes that keep a body alive"},
+    {w:"molecule", d:"the smallest unit of a substance"},
+    {w:"nucleus", d:"the central core of an atom or cell"},
+    {w:"nutrient", d:"a substance that living things need to grow"},
+    {w:"orbit", d:"the curved path of one object around another"},
+    {w:"organism", d:"any living thing"},
+    {w:"particle", d:"a very small piece of matter"},
+    {w:"photosynthesis", d:"how plants make food from sunlight"},
+    {w:"pollination", d:"the spreading of pollen so plants can make seeds"},
+    {w:"predator", d:"an animal that hunts others for food"},
+    {w:"prey", d:"an animal that is hunted for food"},
+    {w:"reproduce", d:"to produce offspring"},
+    {w:"respiration", d:"the process of breathing and using oxygen"},
+    {w:"solution", d:"a liquid with something dissolved in it"},
+    {w:"species", d:"a group of similar living things that can breed"},
+    {w:"specimen", d:"a sample used for study"},
+    {w:"temperature", d:"a measure of how hot or cold something is"},
+    {w:"tissue", d:"a group of similar cells working together"},
+    {w:"vacuum", d:"a space with no matter in it"},
+    {w:"velocity", d:"the speed of something in a given direction"},
+    {w:"vertebrate", d:"an animal with a backbone"},
+    {w:"volume", d:"the amount of space something takes up"},
+    {w:"democracy", d:"a system where people vote to choose leaders"},
+    {w:"monarchy", d:"rule by a king or queen"},
+    {w:"republic", d:"a country where power rests with elected leaders"},
+    {w:"dictatorship", d:"rule by one person with total power"},
+    {w:"government", d:"the group that runs a country"},
+    {w:"constitution", d:"the written set of a country's basic laws"},
+    {w:"legislature", d:"the body that makes laws"},
+    {w:"citizen", d:"a member of a country with rights and duties"},
+    {w:"diplomacy", d:"managing relations between countries"},
+    {w:"treaty", d:"a formal agreement between nations"},
+    {w:"alliance", d:"a partnership for mutual benefit"},
+    {w:"empire", d:"a group of nations ruled by one power"},
+    {w:"colony", d:"a region controlled by a distant country"},
+    {w:"revolution", d:"a complete overthrow of a government"},
+    {w:"rebellion", d:"an armed fight against authority"},
+    {w:"migration", d:"the movement of people or animals to new areas"},
+    {w:"immigrant", d:"a person who moves to live in a new country"},
+    {w:"economy", d:"the way a place produces and uses wealth"},
+    {w:"commerce", d:"the buying and selling of goods"},
+    {w:"industry", d:"the making of goods, often in factories"},
+    {w:"agriculture", d:"the practice of farming"},
+    {w:"import", d:"to bring goods in from another country"},
+    {w:"export", d:"to send goods out to another country"},
+    {w:"currency", d:"the money used in a country"},
+    {w:"inflation", d:"a general rise in prices over time"},
+    {w:"recession", d:"a period when the economy slows down"},
+    {w:"poverty", d:"the state of being very poor"},
+    {w:"prosperity", d:"the state of being successful and wealthy"},
+    {w:"resource", d:"a useful supply such as money or materials"},
+    {w:"demand", d:"the desire of buyers for goods"},
+    {w:"supply", d:"the amount of goods available"},
+    {w:"peninsula", d:"land surrounded by water on three sides"},
+    {w:"plateau", d:"a high, flat area of land"},
+    {w:"glacier", d:"a huge, slow-moving mass of ice"},
+    {w:"canyon", d:"a deep valley with steep sides"},
+    {w:"delta", d:"the triangle of land where a river meets the sea"},
+    {w:"estuary", d:"where a river's fresh water meets the sea"},
+    {w:"tributary", d:"a stream that flows into a larger river"},
+    {w:"equator", d:"the imaginary line around the middle of Earth"},
+    {w:"latitude", d:"distance north or south of the equator"},
+    {w:"longitude", d:"distance east or west on the globe"},
+    {w:"continent", d:"one of Earth's main large land masses"},
+    {w:"drought", d:"a long period with little or no rain"},
+    {w:"famine", d:"a severe shortage of food"},
+    {w:"hurricane", d:"a huge, powerful tropical storm"},
+    {w:"tornado", d:"a violent, spinning column of wind"},
+    {w:"avalanche", d:"a mass of snow sliding down a mountain"},
+    {w:"volcano", d:"a mountain that can erupt with lava"},
+    {w:"earthquake", d:"a sudden shaking of the ground"},
+    {w:"metaphor", d:"a comparison that says one thing is another"},
+    {w:"simile", d:"a comparison using like or as"},
+    {w:"symbolism", d:"using objects to stand for ideas"},
+    {w:"imagery", d:"words that create pictures in the mind"},
+    {w:"alliteration", d:"repeating the first sound of nearby words"},
+    {w:"personification", d:"giving human traits to non-human things"},
+    {w:"hyperbole", d:"an exaggeration for effect"},
+    {w:"irony", d:"a contrast between what is said and what is meant"},
+    {w:"narrator", d:"the voice that tells a story"},
+    {w:"protagonist", d:"the main character of a story"},
+    {w:"antagonist", d:"the character who opposes the hero"},
+    {w:"plot", d:"the series of events in a story"},
+    {w:"theme", d:"the main message or idea of a story"},
+    {w:"setting", d:"the time and place of a story"},
+    {w:"climax", d:"the most exciting turning point of a story"},
+    {w:"foreshadowing", d:"hints about what will happen later"},
+    {w:"suspense", d:"a feeling of tense uncertainty"},
+    {w:"dialogue", d:"the spoken words between characters"},
+    {w:"genre", d:"a category or type of writing"},
+    {w:"prose", d:"ordinary written language, not poetry"},
+    {w:"verse", d:"writing arranged in lines, as in poetry"},
+    {w:"stanza", d:"a group of lines in a poem"},
+    {w:"rhyme", d:"words that end with the same sound"},
+    {w:"rhythm", d:"a regular pattern of beats or sounds"},
+    {w:"fable", d:"a short story that teaches a lesson"},
+    {w:"myth", d:"a traditional story explaining beliefs or nature"},
+    {w:"legend", d:"a famous old story that may be partly true"},
+    {w:"biography", d:"the true story of a person's life"},
+    {w:"fiction", d:"writing about made-up events"},
+    {w:"nonfiction", d:"writing about real facts and events"},
+    {w:"summary", d:"a short account of the main points"},
+    {w:"paraphrase", d:"to restate something in your own words"},
+    {w:"audience", d:"the people who read, watch, or listen"},
+    {w:"context", d:"the setting that helps explain meaning"},
+    {w:"emphasis", d:"special importance given to something"},
+    {w:"revision", d:"the act of changing writing to improve it"},
+    {w:"draft", d:"an early version of a piece of writing"},
+    {w:"abstract", d:"existing as an idea, not a physical thing"},
+    {w:"adjacent", d:"next to or near something"},
+    {w:"allege", d:"to claim without proof"},
+    {w:"allocate", d:"to set aside for a purpose"},
+    {w:"alternate", d:"to switch back and forth"},
+    {w:"amplify", d:"to make larger or louder"},
+    {w:"anchor", d:"to fix firmly in place"},
+    {w:"antique", d:"old and often valuable"},
+    {w:"apex", d:"the highest point"},
+    {w:"arid", d:"very dry, like a desert"},
+    {w:"benchmark", d:"a standard used for comparison"},
+    {w:"bountiful", d:"plentiful; giving generously"},
+    {w:"brazen", d:"boldly without shame"},
+    {w:"brevity", d:"the quality of being brief"},
+    {w:"calculate", d:"to work out by using numbers"},
+    {w:"candor", d:"honesty in expression"},
+    {w:"chronicle", d:"a record of events in order"},
+    {w:"cite", d:"to quote or refer to a source"},
+    {w:"commend", d:"to praise formally"},
+    {w:"compatible", d:"able to exist together well"},
+    {w:"complement", d:"to complete or go well with"},
+    {w:"comprehensive", d:"covering everything fully"},
+    {w:"conceive", d:"to form an idea in the mind"},
+    {w:"condense", d:"to make shorter or denser"},
+    {w:"conform", d:"to follow accepted rules"},
+    {w:"consecutive", d:"following one after another"},
+    {w:"constitute", d:"to make up or form"},
+    {w:"contend", d:"to argue or to compete"},
+    {w:"contrive", d:"to plan or invent cleverly"},
+    {w:"correlate", d:"to have a connection between things"},
+    {w:"credible", d:"able to be believed"},
+    {w:"culminate", d:"to reach the highest point"},
+    {w:"curtail", d:"to cut short or reduce"},
+    {w:"deduce", d:"to reach a conclusion by reasoning"},
+    {w:"delineate", d:"to describe or outline clearly"},
+    {w:"demeanor", d:"the way a person behaves"},
+    {w:"deplete", d:"to use up a supply"},
+    {w:"deteriorate", d:"to become worse over time"},
+    {w:"deviate", d:"to move away from the usual course"},
+    {w:"dexterity", d:"skill in using the hands"},
+    {w:"diagnose", d:"to identify a problem or illness"},
+    {w:"diction", d:"the choice of words in speech or writing"},
+    {w:"differentiate", d:"to tell apart"},
+    {w:"dimension", d:"a measurement such as length or width"},
+    {w:"discern", d:"to notice or understand clearly"},
+    {w:"discreet", d:"careful not to attract attention"},
+    {w:"disparity", d:"a great difference"},
+    {w:"disposition", d:"a person's usual mood or nature"},
+    {w:"disseminate", d:"to spread widely"},
+    {w:"duration", d:"the length of time something lasts"},
+    {w:"elicit", d:"to draw out a response"},
+    {w:"eloquence", d:"skillful, moving speech"},
+    {w:"embody", d:"to be a clear example of"},
+    {w:"encompass", d:"to include or contain"},
+    {w:"endorse", d:"to publicly support"},
+    {w:"enigma", d:"a puzzling mystery"},
+    {w:"epitome", d:"a perfect example of something"},
+    {w:"equate", d:"to consider as equal"},
+    {w:"equivalent", d:"equal in value or meaning"},
+    {w:"estimate", d:"to make a rough calculation"},
+    {w:"exemplify", d:"to be a typical example of"},
+    {w:"exert", d:"to put forth effort or force"},
+    {w:"explicit", d:"stated clearly and openly"},
+    {w:"extract", d:"to take or pull out"},
+    {w:"exuberant", d:"full of lively energy and joy"},
+    {w:"fluctuate", d:"to rise and fall irregularly"},
+    {w:"fortify", d:"to strengthen against attack"},
+    {w:"fragment", d:"a small broken-off piece"},
+    {w:"gauge", d:"to measure or estimate"},
+    {w:"hamper", d:"to hinder or hold back"},
+    {w:"illuminate", d:"to light up or make clear"},
+    {w:"immerse", d:"to dip fully into a liquid or activity"},
+    {w:"impede", d:"to slow or block progress"},
+    {w:"inaugurate", d:"to begin officially"},
+    {w:"indispensable", d:"absolutely necessary"},
+    {w:"ingenuity", d:"cleverness and inventiveness"},
+    {w:"intuitive", d:"known by instinct"},
+    {w:"invariable", d:"never changing"},
+    {w:"juxtapose", d:"to place side by side for comparison"},
+    {w:"keen", d:"sharp, eager, or perceptive"},
+    {w:"latent", d:"present but not yet active"},
+    {w:"lenient", d:"gentle and not strict"},
+    {w:"magnitude", d:"great size or importance"},
+    {w:"mandatory", d:"required by rule"},
+    {w:"marginal", d:"small and barely important"},
+    {w:"mediate", d:"to help two sides reach agreement"},
+    {w:"mitigate", d:"to make less severe"},
+    {w:"momentous", d:"very important"},
+    {w:"nominal", d:"in name only; very small"},
+    {w:"novel", d:"new and original"},
+    {w:"nuance", d:"a small, subtle difference"},
+    {w:"objective", d:"a goal; or fair and unbiased"},
+    {w:"oblivious", d:"completely unaware"},
+    {w:"omnipotent", d:"having unlimited power"},
+    {w:"optimal", d:"the best possible"},
+    {w:"ostentatious", d:"showy in order to impress"},
+    {w:"paramount", d:"more important than anything else"},
+    {w:"partial", d:"incomplete; or favoring one side"},
+    {w:"perceive", d:"to become aware of through the senses"},
+    {w:"perpetuate", d:"to make something continue"},
+    {w:"pervasive", d:"spreading throughout"},
+    {w:"phenomenal", d:"extraordinary; remarkable"},
+    {w:"pinnacle", d:"the highest point"},
+    {w:"plethora", d:"a very large amount"},
+    {w:"poignant", d:"deeply touching to the emotions"},
+    {w:"ponderous", d:"slow and heavy"},
+    {w:"precede", d:"to come before"},
+    {w:"predominant", d:"most common or powerful"},
+    {w:"preposterous", d:"completely ridiculous"},
+    {w:"prerequisite", d:"something required beforehand"},
+    {w:"prestige", d:"widespread respect and admiration"},
+    {w:"proficient", d:"skilled and competent"},
+    {w:"proliferate", d:"to increase rapidly"},
+    {w:"quell", d:"to put an end to; to calm"},
+    {w:"reciprocal", d:"given and received in return"},
+    {w:"redeem", d:"to make up for a fault"},
+    {w:"reminisce", d:"to recall the past fondly"},
+    {w:"renounce", d:"to give up formally"},
+    {w:"replicate", d:"to make an exact copy"},
+    {w:"reprimand", d:"to scold formally"},
+    {w:"repudiate", d:"to reject as untrue or unfair"},
+    {w:"resolute", d:"firm and determined"},
+    {w:"reverence", d:"deep respect"},
+    {w:"rigorous", d:"extremely thorough and demanding"},
+    {w:"sanction", d:"official approval, or a penalty"},
+    {w:"saturate", d:"to soak completely"},
+    {w:"sequential", d:"following in order"},
+    {w:"servile", d:"too eager to please or obey"},
+    {w:"skeptic", d:"a person who doubts and questions"},
+    {w:"solace", d:"comfort in sorrow"},
+    {w:"solitary", d:"alone; single"},
+    {w:"sophisticated", d:"refined and complex"},
+    {w:"spontaneity", d:"acting on impulse without planning"},
+    {w:"spurious", d:"false despite seeming real"},
+    {w:"squander", d:"to waste carelessly"},
+    {w:"stagnate", d:"to stop developing"},
+    {w:"staunch", d:"loyal and firm"},
+    {w:"stifle", d:"to hold back or smother"},
+    {w:"strident", d:"loud and harsh"},
+    {w:"subdue", d:"to bring under control"},
+    {w:"subsequent", d:"coming after"},
+    {w:"substantial", d:"large in amount or importance"},
+    {w:"succinct", d:"brief and clearly expressed"},
+    {w:"suppress", d:"to put down or hold back by force"},
+    {w:"surmise", d:"to guess from little evidence"},
+    {w:"temperament", d:"a person's natural mood and nature"},
+    {w:"tenacious", d:"holding on firmly; persistent"},
+    {w:"terse", d:"brief and to the point"},
+    {w:"transient", d:"lasting only a short time"},
+    {w:"turbulence", d:"violent, unsteady movement"},
+    {w:"unanimity", d:"complete agreement"},
+    {w:"unilateral", d:"done by one side alone"},
+    {w:"vacillate", d:"to waver between choices"},
+    {w:"venerable", d:"respected because of age or wisdom"},
+    {w:"vex", d:"to annoy or trouble"},
+    {w:"vigilant", d:"keeping careful watch"},
+    {w:"vindicate", d:"to clear of blame"},
+    {w:"vivacious", d:"lively and full of spirit"},
+    {w:"quotient", d:"the result of dividing one number by another"},
+    {w:"numerator", d:"the top number in a fraction"},
+    {w:"denominator", d:"the bottom number in a fraction"},
+    {w:"equation", d:"a math statement that two things are equal"},
+    {w:"variable", d:"a symbol that stands for an unknown number"},
+    {w:"coefficient", d:"a number multiplied by a variable"},
+    {w:"perimeter", d:"the distance around a shape"},
+    {w:"circumference", d:"the distance around a circle"},
+    {w:"diameter", d:"a straight line across a circle through the center"},
+    {w:"radius", d:"the distance from a circle's center to its edge"},
+    {w:"parallel", d:"lines that stay the same distance apart"},
+    {w:"perpendicular", d:"meeting at a right angle"},
+    {w:"symmetry", d:"balanced, matching form on both sides"},
+    {w:"ratio", d:"a comparison of two amounts"},
+    {w:"proportion", d:"an equation stating two ratios are equal"},
+    {w:"average", d:"the central value found by adding and dividing"},
+    {w:"median", d:"the middle value in an ordered set"},
+    {w:"probability", d:"the chance that something will happen"},
+    {w:"horizontal", d:"going straight across, side to side"},
+    {w:"vertical", d:"going straight up and down"},
+    {w:"diagonal", d:"a slanting line between corners"},
+    {w:"congruent", d:"exactly equal in size and shape"},
+    {w:"obtuse", d:"an angle larger than ninety degrees"},
+    {w:"warrant", d:"to justify or to give good reason for"},
+    {w:"wholesome", d:"good for health and well-being"},
+    {w:"wield", d:"to handle or use with skill"},
+    {w:"wistful", d:"sadly thinking of something you wish for"},
+    {w:"withhold", d:"to hold back or refuse to give"},
+    {w:"yearn", d:"to long for something deeply"},
+    {w:"zenith", d:"the highest point reached"},
+    {w:"zealot", d:"a person who is extremely devoted to a cause"},
+    {w:"adamant", d:"refusing to change your mind"},
+    {w:"affluent", d:"having plenty of money"},
+    {w:"askew", d:"crooked; not straight"},
+    {w:"banal", d:"boring because it is too ordinary"},
+    {w:"benefactor", d:"a person who gives help, often money"},
+    {w:"candidate", d:"a person seeking a position or office"},
+    {w:"cohesive", d:"sticking together as a united whole"},
+    {w:"commemorate", d:"to honor the memory of"},
+    {w:"commodity", d:"a useful thing that can be bought and sold"},
+    {w:"component", d:"one part of a larger whole"},
+    {w:"conducive", d:"helping to bring something about"},
+    {w:"confide", d:"to share a secret with someone trusted"},
+    {w:"contagious", d:"able to spread from one to another"},
+    {w:"covert", d:"hidden or secret"},
+    {w:"deduct", d:"to take away an amount"},
+    {w:"deplore", d:"to strongly disapprove of"},
+    {w:"detrimental", d:"causing harm"},
+    {w:"devout", d:"deeply religious or devoted"},
+    {w:"discord", d:"disagreement and conflict"},
+    {w:"divulge", d:"to reveal private information"},
+    {w:"eccentric", d:"unusual in a strange but harmless way"},
+    {w:"efficient", d:"working well without wasting effort"},
+    {w:"embellish", d:"to add fancy details"},
+    {w:"eradicate", d:"to remove completely"},
+    {w:"exemplary", d:"serving as a model of excellence"},
+    {w:"expedite", d:"to speed up a process"},
+    {w:"fervent", d:"showing intense feeling"},
+    {w:"hospitable", d:"friendly and welcoming to guests"},
+    {w:"impeccable", d:"perfect and faultless"},
+    {w:"ingenuous", d:"innocent and sincere"},
+    {w:"intermittent", d:"stopping and starting at intervals"},
+    {w:"jovial", d:"cheerful and good-humored"},
+    {w:"kindle", d:"to start a fire or stir up feeling"},
+    {w:"lucrative", d:"producing a lot of money"},
+    {w:"meander", d:"to wander slowly with no direct path"},
+    {w:"nonchalant", d:"calm and seeming not to care"},
+    {w:"obstinacy", d:"stubbornness"},
+    {w:"opulent", d:"rich and luxurious"},
+    {w:"perplex", d:"to confuse or puzzle"},
+    {w:"placid", d:"calm and peaceful"},
+    {w:"plausibility", d:"the quality of seeming reasonable"},
+    {w:"profess", d:"to claim openly"},
+    {w:"prolific", d:"producing a great deal"},
+    {w:"quaint", d:"charmingly old-fashioned"},
+    {w:"quintessential", d:"the most perfect example of a type"},
+    {w:"ravenous", d:"extremely hungry"},
+    {w:"rebuke", d:"to scold sharply"},
+    {w:"relish", d:"to enjoy greatly"},
+    {w:"resourceful", d:"clever at solving problems"},
+    {w:"sagacious", d:"wise and showing good judgment"},
+    {w:"scathing", d:"harshly critical"},
+    {w:"serendipity", d:"a happy discovery made by chance"},
+    {w:"tenable", d:"able to be defended or believed"},
+    {w:"trepidation", d:"a feeling of fear about what may happen"},
+    {w:"ubiquity", d:"the state of being everywhere"},
+    {w:"unscathed", d:"completely unharmed"},
+    {w:"venerate", d:"to regard with deep respect"},
+    {w:"voracious", d:"having a huge appetite"},
+    {w:"zest", d:"great enthusiasm and energy"},
+    {w:"abate", d:"to become less intense"},
+    {w:"candour", d:"frankness and honesty"},
+    {w:"disparage", d:"to belittle or speak poorly of"}
+  ],
+  // Populated at runtime from an open dictionary (see the dynamic loaders below).
+  huge: [],   // most common words, minus the curated levels
+  rare: []    // uncommon / advanced words, outside the 20k most-common list
+};
+
+/* ============ DYNAMIC LEVELS — loaded from open dictionaries at runtime ============ */
+/* Sources (all free / open source, served via the jsDelivr CDN):
+   • Frequency rankings: first20hours/google-10000-english (10k + 20k lists)
+   • Definitions: wordset/wordset-dictionary (modern, WordNet-derived short defs)
+   Two levels are built on demand and need a network connection:
+   • "huge" (Big List): the most COMMON English words, minus the curated levels.
+   • "rare": UNCOMMON words — in the dictionary but outside the 20k most-common
+     list (and not in any other level). These are the unusual, advanced words.
+   If a load fails the level stays empty and the UI invites the player to retry. */
+
+const _GH = "https://cdn.jsdelivr.net/gh/";
+
+// Per-level runtime state.
+const DYN = {
+  huge: { status:"idle", promise:null, build:_buildHuge },
+  rare: { status:"idle", promise:null, build:_buildRare }
+};
+const isDynamic = lvl => lvl === "huge" || lvl === "rare";
+const dynStatus = lvl => DYN[lvl] ? DYN[lvl].status : "ready";
+
+// Words already taught in the curated levels — excluded from dynamic levels.
+function _curatedWordSet(){
+  const s = new Set();
+  [...WORDS.elementary, ...WORDS.middle].forEach(o => s.add(String(o.w).toLowerCase()));
+  return s;
+}
+
+function _cleanDef(d){
+  if(!d) return null;
+  d = String(d).replace(/\s+/g," ").trim();
+  if(d.length < 6 || d.length > 110) return null;
+  return d;
+}
+
+async function _fetchJSON(url){
+  const r = await fetch(url, {cache:"force-cache"});
+  if(!r.ok) throw new Error("HTTP "+r.status+" for "+url);
+  return r.json();
+}
+async function _fetchText(url){
+  const r = await fetch(url, {cache:"force-cache"});
+  if(!r.ok) throw new Error("HTTP "+r.status+" for "+url);
+  return r.text();
+}
+
+// Whole wordset dictionary as a Map(word -> first clean definition). Fetched once, shared.
+let _defMapPromise = null;
+function loadDefMap(){
+  if(_defMapPromise) return _defMapPromise;
+  const letters = "abcdefghijklmnopqrstuvwxyz".split("").concat("misc");
+  const dictURLs = letters.map(L => _GH + "wordset/wordset-dictionary@master/data/" + L + ".json");
+  _defMapPromise = (async () => {
+    const defMap = new Map();
+    const results = await Promise.allSettled(dictURLs.map(_fetchJSON));
+    for(const res of results){
+      if(res.status !== "fulfilled" || !res.value) continue;
+      for(const key in res.value){
+        const meanings = res.value[key] && res.value[key].meanings;
+        if(!Array.isArray(meanings)) continue;
+        let def = null;
+        for(const m of meanings){ def = _cleanDef(m && m.def); if(def) break; }
+        if(!def) continue;
+        const w = String(key).toLowerCase();
+        if(!/^[a-z]+$/.test(w) || w.length < 3) continue;
+        if(!defMap.has(w)) defMap.set(w, def);
+      }
+    }
+    if(defMap.size === 0) throw new Error("dictionary unavailable");
+    return defMap;
+  })().catch(e => { _defMapPromise = null; throw e; });
+  return _defMapPromise;
+}
+
+// A frequency word list as a lowercase Set. Cached per URL.
+const _commonCache = {};
+function loadCommonSet(url){
+  if(_commonCache[url]) return _commonCache[url];
+  _commonCache[url] = _fetchText(url).then(txt => {
+    const s = new Set();
+    for(const raw of txt.split(/\r?\n/)){ const w = raw.trim().toLowerCase(); if(w) s.add(w); }
+    return s;
+  }).catch(e => { _commonCache[url] = null; throw e; });
+  return _commonCache[url];
+}
+
+// Basic kid-safety guard for the auto-generated rare list (defence in depth;
+// the dictionary is academic/WordNet-derived and common slurs sit in the
+// excluded common lists, but this catches obvious residual stems).
+const _BLOCKED = /(fuck|shit|cunt|bitch|whore|slut|nigg|fagg|retard|rape|penis|vagina|semen|breast|nipple|orgasm|masturbat|porn|sex)/i;
+
+async function _buildHuge(){
+  const freqURL = _GH + "first20hours/google-10000-english@master/google-10000-english-usa-no-swears.txt";
+  const defMap = await loadDefMap();
+  const seen = _curatedWordSet();              // never re-add curated words
+  const out = [];
+  try {
+    const txt = await _fetchText(freqURL);
+    for(const raw of txt.split(/\r?\n/)){
+      const w = raw.trim().toLowerCase();
+      if(!w || seen.has(w) || w.length < 3 || !/^[a-z]+$/.test(w)) continue;
+      const d = defMap.get(w); if(!d) continue;
+      seen.add(w); out.push({w, d});
+      if(out.length >= 10000) break;
+    }
+  } catch(e){ /* frequency list optional */ }
+  if(out.length < 500){                          // freq list unavailable — use dict order
+    for(const [w,d] of defMap){ if(seen.has(w)) continue; seen.add(w); out.push({w,d}); if(out.length>=10000) break; }
+  }
+  return out;
+}
+
+async function _buildRare(){
+  const defMap = await loadDefMap();
+  // "common" = curated words + the 20,000 most common words. Everything else is rare.
+  const common = _curatedWordSet();
+  try {
+    (await loadCommonSet(_GH + "first20hours/google-10000-english@master/20k.txt")).forEach(w => common.add(w));
+  } catch(e){
+    // 20k list missing — fall back to excluding at least the 10k common list.
+    try { (await loadCommonSet(_GH + "first20hours/google-10000-english@master/google-10000-english-usa.txt")).forEach(w => common.add(w)); } catch(_){}
+  }
+  const out = [];
+  for(const [w,d] of defMap){
+    if(common.has(w)) continue;            // skip common + curated words
+    if(w.length < 6) continue;             // rare words skew longer; trims noise
+    if(_BLOCKED.test(w) || _BLOCKED.test(d)) continue; // kid-safety guard
+    out.push({w, d});
+  }
+  return shuffle(out).slice(0, 10000);     // unusual words, in random order
+}
+
+// Generic loader for any dynamic level. Caches per level; allows retry after failure.
+function loadDynamic(lvl){
+  const slot = DYN[lvl];
+  if(slot.promise) return slot.promise;
+  slot.status = "loading";
+  slot.promise = slot.build()
+    .then(out => {
+      if(!out || out.length === 0) throw new Error("no words built");
+      WORDS[lvl] = out; slot.status = "ready"; return out;
+    })
+    .catch(err => {
+      console.warn(lvl + " load failed:", err);
+      WORDS[lvl] = []; slot.status = "failed"; slot.promise = null; // allow a fresh retry
+      return [];
+    });
+  return slot.promise;
+}
+
+/* ============ STATE ============ */
+let level = "elementary";
+let score = 0;
+let currentGame = null;
+
+const $ = s => document.querySelector(s);
+const menu = $("#menu"), stage = $("#stage"), panel = $("#panel");
+const scoreVal = $("#scoreVal"), wordcount = $("#wordcount");
+
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+/* ============ WORD SET ============ */
+/* Picks a fresh random subset of words on every page load. The set is cached
+   per level for the current session, so the same words stay consistent across
+   games (and the word count) until the page is refreshed — then a brand-new
+   random set is drawn. Refresh the page to get 12 new words. */
+const WORD_COUNT = 12;                                  // words shown per session
+
+const _sessionCache = {};
+function wordSet(lvl){
+  if(_sessionCache[lvl]) return _sessionCache[lvl];
+  const pool = WORDS[lvl];
+  if(!pool || pool.length === 0) return [];           // not loaded yet — don't cache
+  const n = Math.min(WORD_COUNT, pool.length);
+  const set = shuffle(pool).slice(0, n);               // fresh random pick this load
+  _sessionCache[lvl] = set;
+  return set;
+}
+// Force a brand-new random set for the current level (used by the "New words" button).
+function refreshWords(){
+  delete _sessionCache[level];
+  updateCount();
+  if(currentGame) startGame(currentGame);
+}
+
+const words = () => wordSet(level);
+const setScore = n => { score=n; scoreVal.textContent=n; };
+const addScore = n => setScore(score+n);
+
+// Display text for the runtime-loaded levels.
+const DYN_TEXT = {
+  huge: {
+    loading: "📚 Loading thousands of new words from the dictionary…",
+    idle:    "📚 Tap “Big List” to load thousands of extra words (needs internet).",
+    desc:    n => `drawn from ${n.toLocaleString()} words not in the other levels`,
+    emoji:   "📚", name: "Big List",
+    loadTitle: "Loading the big word list…",
+    loadBody:  "Fetching thousands of new words and their meanings.<br>This happens once — then it's instant."
+  },
+  rare: {
+    loading: "💎 Digging up rare, unusual words…",
+    idle:    "💎 Tap “Rare Words” to load uncommon, advanced words (needs internet).",
+    desc:    n => `drawn from ${n.toLocaleString()} rarely-used words`,
+    emoji:   "💎", name: "Rare Words",
+    loadTitle: "Finding rare words…",
+    loadBody:  "Gathering unusual, advanced words and their meanings.<br>This happens once — then it's instant."
+  }
+};
+
+function updateCount(){
+  if(isDynamic(level)){
+    const t = DYN_TEXT[level], st = dynStatus(level);
+    if(st === "loading"){ wordcount.textContent = t.loading; return; }
+    if(st !== "ready" || !WORDS[level].length){ wordcount.textContent = t.idle; return; }
+    wordcount.textContent = `✨ ${words().length} fresh words this round — refresh for a new set, ${t.desc(WORDS[level].length)}`;
+    return;
+  }
+  const label = level === "elementary" ? "elementary" : "middle-school";
+  wordcount.textContent = `✨ ${words().length} fresh words this round — refresh for a new set, drawn from ${WORDS[level].length.toLocaleString()} ${label} words`;
+}
+
+/* ============ LEVEL TOGGLE ============ */
+document.querySelectorAll(".level").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".level").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    const lvl = b.dataset.level;
+    level = lvl;
+    if(isDynamic(lvl) && dynStatus(lvl) !== "ready"){
+      loadDynamic(lvl).then(()=>{        // also retries after a previous failure
+        delete _sessionCache[lvl];
+        if(level === lvl) updateCount();
+        if(currentGame && level === lvl) startGame(currentGame);
+      });
+      updateCount();                     // show the loading message immediately
+      return;
+    }
+    updateCount();
+    if(currentGame) startGame(currentGame); // restart with new words
+  });
+});
+
+/* ============ NEW WORDS BUTTON ============ */
+$("#newWords").addEventListener("click", refreshWords);
+
+/* ============ NAV ============ */
+document.querySelectorAll(".game-card").forEach(c=>{
+  c.addEventListener("click",()=>startGame(c.dataset.game));
+});
+$("#backBtn").addEventListener("click",goMenu);
+
+function goMenu(){
+  currentGame=null;
+  stage.classList.remove("on");
+  menu.style.display="grid";
+  document.querySelector("header").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startGame(game){
+  currentGame=game;
+  setScore(0);
+  menu.style.display="none";
+  stage.classList.add("on");
+  if(isDynamic(level) && (!WORDS[level] || WORDS[level].length === 0)){
+    const lvl = level, t = DYN_TEXT[lvl];
+    panel.innerHTML = `
+      <div class="win">
+        <div class="em">${t.emoji}</div>
+        <h3>${t.loadTitle}</h3>
+        <p>${t.loadBody}</p>
+      </div>`;
+    loadDynamic(lvl).then(()=>{
+      delete _sessionCache[lvl];
+      updateCount();
+      if(level !== lvl) return;                       // player switched levels meanwhile
+      if(WORDS[lvl] && WORDS[lvl].length) renderGame(game);
+      else dynErrorPanel(game, lvl);
+    });
+    return;
+  }
+  renderGame(game);
+}
+function dynErrorPanel(game, lvl){
+  const name = (DYN_TEXT[lvl] && DYN_TEXT[lvl].name) || "this list";
+  panel.innerHTML = `
+    <div class="win">
+      <div class="em">📡</div>
+      <h3>Couldn't load ${name}</h3>
+      <p>This level downloads words from the internet,<br>so it needs a connection. Please check yours and try again.</p>
+      <div class="controls">
+        <button class="btn" id="retry">Try again</button>
+        <button class="btn ghost" id="menuBtn">Other games</button>
+      </div>
+    </div>`;
+  $("#retry").addEventListener("click",()=>startGame(game));
+  $("#menuBtn").addEventListener("click",goMenu);
+}
+function renderGame(game){
+  ({flashcards:gameFlash, quiz:gameQuiz, match:gameMatch, spell:gameSpell})[game]();
+}
+
+/* ============ SPEECH (pronunciation) ============ */
+function speak(text, btn){
+  if(!("speechSynthesis" in window)){
+    if(btn){ btn.textContent="🔇"; setTimeout(()=>btn.textContent="🔊",1200); }
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.9;
+  if(btn){
+    btn.classList.add("speaking");
+    u.onend = u.onerror = ()=>btn.classList.remove("speaking");
+  }
+  speechSynthesis.speak(u);
+}
+
+/* ============ 1. FLASHCARDS ============ */
+function gameFlash(){
+  const deck = shuffle(words());
+  let i = 0;
+  function render(){
+    const c = deck[i];
+    panel.innerHTML = `
+      <h2 class="gtitle">🃏 Flashcards</h2>
+      <p class="ghint">Card ${i+1} of ${deck.length} — tap the card to flip it over.</p>
+      <div class="fc-area">
+        <div class="flip" id="flip" tabindex="0" role="button" aria-label="Flip card">
+          <div class="flip-inner">
+            <div class="face front"><button class="say" id="say" aria-label="Hear pronunciation" title="Hear it">🔊</button><div class="w">${c.w}</div><div class="flip-hint">tap to flip</div></div>
+            <div class="face back-face"><div class="d">${c.d}</div></div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn ghost" id="prev" ${i===0?"disabled":""}>← Back</button>
+          <button class="btn" id="next">${i===deck.length-1?"Finish ✓":"Got it! →"}</button>
+        </div>
+      </div>`;
+    const flip = $("#flip");
+    const toggle = ()=>flip.classList.toggle("flipped");
+    flip.addEventListener("click",toggle);
+    flip.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();toggle();}});
+    const sayBtn = $("#say");
+    sayBtn.addEventListener("click",e=>{ e.stopPropagation(); speak(c.w, sayBtn); });
+    sayBtn.addEventListener("keydown",e=>{ if(e.key===" "||e.key==="Enter"){ e.stopPropagation(); } });
+    $("#prev").addEventListener("click",()=>{if(i>0){i--;render();}});
+    $("#next").addEventListener("click",()=>{
+      if(i<deck.length-1){ addScore(1); i++; render(); }
+      else { addScore(1); winScreen("🎉","You finished the deck!",`You reviewed all ${deck.length} words.`); }
+    });
+  }
+  render();
+}
+
+/* ============ 2. MEANING QUIZ ============ */
+function gameQuiz(){
+  const order = shuffle(words());
+  let i = 0, correct = 0;
+  function render(){
+    const c = order[i];
+    const opts = shuffle([c, ...shuffle(words().filter(x=>x.w!==c.w)).slice(0,3)]);
+    panel.innerHTML = `
+      <h2 class="gtitle">❓ Meaning Quiz</h2>
+      <p class="ghint">Question ${i+1} of ${order.length} — what does this word mean?</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="prompt"><div class="small">What does this mean?</div><div class="big">${c.w}</div></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="fb"></div>`;
+    const box = $("#choices");
+    opts.forEach(o=>{
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent=o.d;
+      b.addEventListener("click",()=>pick(b,o,c));
+      box.appendChild(b);
+    });
+  }
+  function pick(btn,opt,c){
+    [...$("#choices").children].forEach(b=>b.disabled=true);
+    const fb=$("#fb");
+    if(opt.w===c.w){
+      btn.classList.add("right"); fb.textContent="Correct! ⭐"; fb.className="feedback good";
+      correct++; addScore(2); burst();
+    } else {
+      btn.classList.add("wrong");
+      [...$("#choices").children].forEach(b=>{if(b.textContent===c.d)b.classList.add("right");});
+      fb.textContent=`The answer was: ${c.w}`; fb.className="feedback bad";
+    }
+    setTimeout(()=>{
+      if(i<order.length-1){ i++; render(); }
+      else winScreen(correct===order.length?"🏆":"👍","Quiz complete!",`You got ${correct} of ${order.length} correct.`);
+    },1100);
+  }
+  render();
+}
+
+/* ============ 3. MEMORY MATCH ============ */
+function gameMatch(){
+  const picks = shuffle(words()).slice(0,4);
+  let tiles=[];
+  picks.forEach((p,idx)=>{
+    tiles.push({id:idx,type:"word",text:p.w});
+    tiles.push({id:idx,type:"def", text:p.d});
+  });
+  tiles = shuffle(tiles);
+  let first=null, lock=false, found=0, tries=0;
+  function render(){
+    panel.innerHTML=`
+      <h2 class="gtitle">🧩 Memory Match</h2>
+      <p class="ghint">Flip two tiles to match a word with its meaning. Find all 4 pairs!</p>
+      <div class="match-grid" id="grid"></div>`;
+    const grid=$("#grid");
+    tiles.forEach((t,idx)=>{
+      const el=document.createElement("button");
+      el.className="tile hidden"+(t.type==="word"?" word":"");
+      el.dataset.idx=idx;
+      el.addEventListener("click",()=>flip(el,t));
+      grid.appendChild(el);
+    });
+  }
+  function flip(el,t){
+    if(lock||el.classList.contains("matched")||el.classList.contains("sel"))return;
+    el.classList.remove("hidden"); el.classList.add("sel"); el.textContent=t.text;
+    if(!first){ first={el,t}; return; }
+    tries++;
+    if(first.t.id===t.id && first.el!==el){
+      first.el.classList.add("matched"); el.classList.add("matched");
+      first.el.classList.remove("sel"); el.classList.remove("sel");
+      found++; addScore(2); burst(); first=null;
+      if(found===picks.length){
+        setTimeout(()=>winScreen("🎯","All matched!",`You found every pair in ${tries} tries.`),500);
+      }
+    } else {
+      lock=true;
+      setTimeout(()=>{
+        [first.el,el].forEach(x=>{x.classList.add("hidden");x.classList.remove("sel");x.textContent="";});
+        first=null; lock=false;
+      },900);
+    }
+  }
+  render();
+}
+
+/* ============ 4. SPELLING BEE ============ */
+function gameSpell(){
+  const order = shuffle(words());
+  let i=0, correct=0, peeked=false;
+  function render(){
+    const c=order[i]; peeked=false;
+    panel.innerHTML=`
+      <h2 class="gtitle">✏️ Spelling Bee</h2>
+      <p class="ghint">Word ${i+1} of ${order.length} — read the meaning, then spell the word.</p>
+      <div class="progress"><span style="width:${(i/order.length)*100}%"></span></div>
+      <div class="prompt"><div class="small">Spell the word that means…</div><div class="def">"${c.d}"</div></div>
+      <div class="fc-area">
+        <input class="spell-in" id="answer" placeholder="type here…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="reveal" id="reveal"></div>
+        <div class="controls">
+          <button class="btn ghost" id="peek">👀 Hint</button>
+          <button class="btn" id="check">Check ✓</button>
+        </div>
+        <div class="feedback" id="fb"></div>
+      </div>`;
+    const input=$("#answer"); input.focus();
+    input.addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+    $("#check").addEventListener("click",check);
+    $("#peek").addEventListener("click",()=>{
+      peeked=true;
+      $("#reveal").textContent = c.w[0].toUpperCase()+" "+"• ".repeat(c.w.length-1).trim();
+    });
+    function check(){
+      const ans=input.value.trim().toLowerCase();
+      if(!ans)return;
+      const fb=$("#fb");
+      if(ans===c.w){
+        fb.textContent="Perfect spelling! ⭐"; fb.className="feedback good";
+        correct++; addScore(peeked?1:3); burst();
+        input.disabled=true; $("#check").disabled=true; $("#peek").disabled=true;
+        setTimeout(next,1000);
+      } else {
+        fb.textContent="Not quite — try again, or use a hint."; fb.className="feedback bad";
+        input.classList.add("sel"); setTimeout(()=>input.classList.remove("sel"),300);
+        input.select();
+      }
+    }
+    function next(){
+      if(i<order.length-1){ i++; render(); }
+      else winScreen(correct===order.length?"🏆":"🌟","Great spelling!",`You spelled ${correct} of ${order.length} correctly.`);
+    }
+  }
+  render();
+}
+
+/* ============ WIN SCREEN ============ */
+function winScreen(emoji,title,sub){
+  burst(true);
+  panel.innerHTML=`
+    <div class="win">
+      <div class="em">${emoji}</div>
+      <h3>${title}</h3>
+      <p>${sub}</p>
+      <p>You earned <strong>${score}</strong> stars ⭐</p>
+      <div class="controls">
+        <button class="btn" id="again">Play again</button>
+        <button class="btn ghost" id="menuBtn">Other games</button>
+      </div>
+    </div>`;
+  $("#again").addEventListener("click",()=>startGame(currentGame));
+  $("#menuBtn").addEventListener("click",goMenu);
+}
+
+/* ============ CONFETTI ============ */
+const cv=$("#confetti"), ctx=cv.getContext("2d");
+let parts=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener("resize",resize); resize();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function burst(big){
+  if(reduced)return;
+  const colors=["#6C5CE7","#FFCE3D","#FF6B9D","#21C0A8","#4DABF7"];
+  const n=big?120:34;
+  for(let k=0;k<n;k++){
+    parts.push({x:innerWidth/2,y:innerHeight*0.35,
+      vx:(Math.random()-.5)*(big?14:9),vy:(Math.random()*-1-(big?7:5)),
+      g:.3,s:6+Math.random()*7,c:colors[(Math.random()*colors.length)|0],
+      rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:90});
+  }
+  if(!raf)loop();
+}
+let raf=null;
+function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life--;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);
+  if(parts.length)raf=requestAnimationFrame(loop); else {raf=null;ctx.clearRect(0,0,cv.width,cv.height);}
+}
+
+/* ============ INIT ============ */
+updateCount();
+</script>
